@@ -60,7 +60,11 @@ def test_extension_when_fallback_executes_once_and_returns_rpc_response():
         {
             "id": 44,
             "method": "_fontlab/tool",
-            "params": {"sessionId": "test", "name": "get_current_glyph_info", "arguments": {}},
+            "params": {
+                "sessionId": "test",
+                "name": "get_current_glyph_info",
+                "arguments": {},
+            },
         }
     )
     client._executor.run.assert_called_once_with("get_current_glyph_info", {})
@@ -74,7 +78,9 @@ def test_extension_when_fallback_executes_once_and_returns_rpc_response():
 def test_extension_when_wrong_session_rejects_without_executing():
     client, transport = make_client()
     client._session_id = "test"
-    client._handle_message({"id": 44, "method": "_fontlab/tool", "params": {"sessionId": "other"}})
+    client._handle_message(
+        {"id": 44, "method": "_fontlab/tool", "params": {"sessionId": "other"}}
+    )
     client._executor.run.assert_not_called()
     assert transport.send.call_args.args[0]["error"]["code"] == -32601
 

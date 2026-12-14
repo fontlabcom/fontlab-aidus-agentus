@@ -19,10 +19,10 @@ Bridge discovery, the authenticated transport and the SDK relay live in
    be installed there. The enablement menu/helper also needs Remopy installed
    and importable in FontLab's host Python; the brain installation alone is
    insufficient. Follow the README's host `--no-deps` installation step.
-2. Start FontLab 9 and enable **Preferences > Aidus > Allow external MCP clients
+1. Start FontLab 9 and enable **Preferences > Aidus > Allow external MCP clients
    to control FontLab**, or run **Enable FontLab MCP** from the Aidus Agentus
    Scripts menu.
-3. Reconnect Aidus so the brain checks the server again.
+1. Reconnect Aidus so the brain checks the server again.
 
 The menu script calls Remopy's `enable_mcp()`. It sets the `mcp.enabled`
 preference and calls `fontlab.flItems.notifyPreferencesChanged()`, which the

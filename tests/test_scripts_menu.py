@@ -31,7 +31,9 @@ HOST_ARTIFACTS = ("*.pyc", "__pycache__", ".DS_Store")
 
 def menu_entries(folder):
     """Menu folder entries, ignoring what FontLab or macOS leaves beside the scripts."""
-    return {p.name for p in folder.iterdir() if not any(p.match(g) for g in HOST_ARTIFACTS)}
+    return {
+        p.name for p in folder.iterdir() if not any(p.match(g) for g in HOST_ARTIFACTS)
+    }
 
 
 def test_menu_entries_when_host_artifacts_present_ignores_them(tmp_path):
@@ -41,9 +43,11 @@ def test_menu_entries_when_host_artifacts_present_ignores_them(tmp_path):
     (tmp_path / "__pycache__").mkdir()
     (tmp_path / ".DS_Store").write_bytes(b"")
     (tmp_path / "Extra.py").write_text("")
-    assert menu_entries(tmp_path) == {"Start Aidus Agentus.py", "README.md", "Extra.py"}, (
-        "Compiled caches are ignored; a real extra script is still reported"
-    )
+    assert menu_entries(tmp_path) == {
+        "Start Aidus Agentus.py",
+        "README.md",
+        "Extra.py",
+    }, "Compiled caches are ignored; a real extra script is still reported"
 
 
 def test_scripts_folder_when_listed_contains_only_user_entrypoints_and_readme():
@@ -85,7 +89,10 @@ def test_script_when_package_missing_prints_install_guidance(
     assert "FontLab's Python path" in output
     assert "separate" in output and "brain" in output
     assert "repository access required" in output
-    assert "https://github.com/fontlabcom/fontlab-aidus-agentus/blob/main/README.md" in output
+    assert (
+        "https://github.com/fontlabcom/fontlab-aidus-agentus/blob/main/README.md"
+        in output
+    )
 
 
 @pytest.fixture
@@ -359,8 +366,11 @@ def test_deferred_error_when_outside_checkout_prints_readable_absolute_help(
 
     package = tmp_path / "distribution" / "src" / "fontlab_aidus_agentus"
     package.mkdir(parents=True)
-    help_root = (package / "_help" if layout == "installed"
-                 else package.parents[1] / "src_docs/md")
+    help_root = (
+        package / "_help"
+        if layout == "installed"
+        else package.parents[1] / "src_docs/md"
+    )
     shutil.copytree(ROOT / "src_docs/md", help_root)
     monkeypatch.setattr(launchers, "__file__", str(package / "launchers.py"))
     unrelated = tmp_path / "elsewhere"
@@ -373,16 +383,27 @@ def test_deferred_error_when_outside_checkout_prints_readable_absolute_help(
     original_import = builtins.__import__
 
     def guarded(name, *args, **kwargs):
-        assert not name.startswith(("fontlab_aidus_agentus.core", "fontlab_aidus_agentus.plugin",
-                                    "agentpool", "fontlab_remopy", "socket", "httpx"))
+        assert not name.startswith(
+            (
+                "fontlab_aidus_agentus.core",
+                "fontlab_aidus_agentus.plugin",
+                "agentpool",
+                "fontlab_remopy",
+                "socket",
+                "httpx",
+            )
+        )
         return original_import(name, *args, **kwargs)
 
     monkeypatch.setattr(builtins, "__import__", guarded)
     launchers._defer(fail)
     host.timer.timeout.connect.call_args.args[0]()
     output = capsys.readouterr().out
-    names = (["installation.md"] if error is ImportError
-             else ["configure.md", "guides/troubleshooting.md"])
+    names = (
+        ["installation.md"]
+        if error is ImportError
+        else ["configure.md", "guides/troubleshooting.md"]
+    )
     for name in names:
         path = help_root / name
         assert str(path) in output

@@ -12,7 +12,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from fontlab_aidus_agentus.plugin import client as client_module, executor as executor_module, main, transport as transport_module
+from fontlab_aidus_agentus.plugin import (
+    client as client_module,
+    executor as executor_module,
+    main,
+    transport as transport_module,
+)
 
 
 class Signal:
@@ -96,9 +101,22 @@ def booted(fake_qt, monkeypatch, tmp_path):
     monkeypatch.setattr(transport_module, "QProcess", Process)
     monkeypatch.setattr(transport_module, "QTimer", Timer)
     # Stub signals are inert; give the real classes working ones for this test.
-    for cls, names in ((transport_module.ACPTransport, ("messageReceived", "stderrReceived", "stateChanged",
-                                                        "processError", "processFinished")),
-                       (client_module.AidusAgentusClient, ("chatUpdate", "stateChanged", "errorOccurred"))):
+    for cls, names in (
+        (
+            transport_module.ACPTransport,
+            (
+                "messageReceived",
+                "stderrReceived",
+                "stateChanged",
+                "processError",
+                "processFinished",
+            ),
+        ),
+        (
+            client_module.AidusAgentusClient,
+            ("chatUpdate", "stateChanged", "errorOccurred"),
+        ),
+    ):
         original_init = cls.__init__
 
         def init(self, *args, __original=original_init, __names=names, **kwargs):
@@ -113,21 +131,36 @@ def booted(fake_qt, monkeypatch, tmp_path):
     monkeypatch.setenv("AIDUS_PYTHON", str(python))
     glyph = SimpleNamespace(name="A", width=600, lsb=50, rsb=50, unicode=65, layers=[1])
     monkeypatch.setattr(executor_module, "FL_AVAILABLE", True)
-    monkeypatch.setattr(executor_module, "fl", SimpleNamespace(CurrentFont=lambda: object(), CurrentGlyph=lambda: glyph))
+    monkeypatch.setattr(
+        executor_module,
+        "fl",
+        SimpleNamespace(CurrentFont=lambda: object(), CurrentGlyph=lambda: glyph),
+    )
     monkeypatch.setattr(main, "_dock", None)
     dock = main.bootstrap()
-    return SimpleNamespace(dock=dock, process=Process.last, glyph=glyph, python=str(python))
+    return SimpleNamespace(
+        dock=dock, process=Process.last, glyph=glyph, python=str(python)
+    )
 
 
 def test_boot_when_brain_answers_reaches_ready_and_runs_fallback_tool(booted):
     process, dock = booted.process, booted.dock
-    assert process.program == booted.python and process.args[0].endswith("core_launcher.py")
+    assert process.program == booted.python and process.args[0].endswith(
+        "core_launcher.py"
+    )
     initialize = process.requests()[0]
-    assert initialize["method"] == "initialize" and initialize["params"]["protocolVersion"] == 1
-    process.reply({"jsonrpc": "2.0", "id": initialize["id"], "result": {"protocolVersion": 1}})
+    assert (
+        initialize["method"] == "initialize"
+        and initialize["params"]["protocolVersion"] == 1
+    )
+    process.reply(
+        {"jsonrpc": "2.0", "id": initialize["id"], "result": {"protocolVersion": 1}}
+    )
     new_session = process.requests()[1]
     assert new_session["method"] == "session/new"
-    process.reply({"jsonrpc": "2.0", "id": new_session["id"], "result": {"sessionId": "S"}})
+    process.reply(
+        {"jsonrpc": "2.0", "id": new_session["id"], "result": {"sessionId": "S"}}
+    )
     assert dock._status_label.text_value == "● Connected"
     assert any("Session ready" in row for row in dock._chat_display.html)
 
@@ -136,15 +169,39 @@ def test_boot_when_brain_answers_reaches_ready_and_runs_fallback_tool(booted):
     prompt = process.requests()[2]
     assert prompt["method"] == "session/prompt" and dock._thinking_label.visible is True
 
-    process.reply({"jsonrpc": "2.0", "id": 77, "method": "_fontlab/tool",
-                   "params": {"sessionId": "S", "name": "set_glyph_metrics", "arguments": {"width": 640}}})
+    process.reply(
+        {
+            "jsonrpc": "2.0",
+            "id": 77,
+            "method": "_fontlab/tool",
+            "params": {
+                "sessionId": "S",
+                "name": "set_glyph_metrics",
+                "arguments": {"width": 640},
+            },
+        }
+    )
     tool_reply = process.requests()[3]
     assert tool_reply["id"] == 77 and tool_reply["result"]["success"] is True
-    assert booted.glyph.width == 640, "The fallback tool edited the (fake) glyph exactly once"
+    assert booted.glyph.width == 640, (
+        "The fallback tool edited the (fake) glyph exactly once"
+    )
 
-    process.reply({"method": "session/update", "params": {"sessionId": "S", "update": {
-        "sessionUpdate": "agent_message_chunk", "content": {"type": "text", "text": "Done: A is 640."}}}})
-    process.reply({"jsonrpc": "2.0", "id": prompt["id"], "result": {"stopReason": "end_turn"}})
+    process.reply(
+        {
+            "method": "session/update",
+            "params": {
+                "sessionId": "S",
+                "update": {
+                    "sessionUpdate": "agent_message_chunk",
+                    "content": {"type": "text", "text": "Done: A is 640."},
+                },
+            },
+        }
+    )
+    process.reply(
+        {"jsonrpc": "2.0", "id": prompt["id"], "result": {"stopReason": "end_turn"}}
+    )
     assert "Done: A is 640." in dock._chat_display.html[-1]
     assert dock._thinking_label.visible is False
 
@@ -154,8 +211,20 @@ def test_boot_when_brain_answers_reaches_ready_and_runs_fallback_tool(booted):
 
 def test_boot_when_brain_exits_mid_prompt_reports_and_resets(booted):
     process, dock = booted.process, booted.dock
-    process.reply({"jsonrpc": "2.0", "id": process.requests()[0]["id"], "result": {"protocolVersion": 1}})
-    process.reply({"jsonrpc": "2.0", "id": process.requests()[1]["id"], "result": {"sessionId": "S"}})
+    process.reply(
+        {
+            "jsonrpc": "2.0",
+            "id": process.requests()[0]["id"],
+            "result": {"protocolVersion": 1},
+        }
+    )
+    process.reply(
+        {
+            "jsonrpc": "2.0",
+            "id": process.requests()[1]["id"],
+            "result": {"sessionId": "S"},
+        }
+    )
     dock._input_field.value = "hello"
     dock._on_submit()
     process.stdout = b'{"partial": '
@@ -173,4 +242,7 @@ def test_boot_when_brain_fails_shows_its_last_stderr_lines(booted, capsys):
     process.finished.emit(1, 1)
     assert "ImportError: No module named agentpool" in dock._chat_display.html[-1]
     assert "Brain exited with code 1" in dock._chat_display.html[-1]
-    assert "[Aidus brain] ImportError: No module named agentpool" in capsys.readouterr().out
+    assert (
+        "[Aidus brain] ImportError: No module named agentpool"
+        in capsys.readouterr().out
+    )

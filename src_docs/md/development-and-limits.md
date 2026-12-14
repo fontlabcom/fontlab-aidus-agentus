@@ -37,7 +37,6 @@ import from this checkout, the installer, the executor tools on an owned font an
 deterministic ACP roundtrips through the fallback executor and native MCP; it did
 not open the dock or run the menu scripts.
 
-
 ## Open acceptance
 
 Active-editor/CurrentGlyph read and write preservation are separate. Automatic-layer

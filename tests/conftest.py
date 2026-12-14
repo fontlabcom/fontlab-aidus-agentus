@@ -90,7 +90,8 @@ def build_qt(*, callable_getters=False, lightness=30):
         def __init__(self, title="", parent=None):
             super().__init__(title, parent)
             self.palette = (
-                (lambda: FakePalette(lightness, True)) if callable_getters
+                (lambda: FakePalette(lightness, True))
+                if callable_getters
                 else FakePalette(lightness, False)
             )
 
@@ -168,7 +169,11 @@ def fake_qt():
 
     def load(module_name, **options):
         pythonqt, core, gui = build_qt(**options)
-        for name, module in (("PythonQt", pythonqt), ("PythonQt.QtCore", core), ("PythonQt.QtGui", gui)):
+        for name, module in (
+            ("PythonQt", pythonqt),
+            ("PythonQt.QtCore", core),
+            ("PythonQt.QtGui", gui),
+        ):
             saved.setdefault(name, sys.modules.get(name))
             sys.modules[name] = module
         saved.setdefault(module_name, sys.modules.get(module_name))

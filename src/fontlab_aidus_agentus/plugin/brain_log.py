@@ -87,5 +87,8 @@ class BrainLog:
         if self._printed < self._print_limit:
             self._printer(PREFIX + line)
         elif self._printed == self._print_limit:
-            self._printer(PREFIX + "further messages suppressed; the dock shows the last lines on failure")
+            self._printer(
+                PREFIX
+                + "further messages suppressed; the dock shows the last lines on failure"
+            )
         self._printed += 1

@@ -129,7 +129,9 @@ class TestAgentDefinitions:
         agents = agents_yml_content["agents"]
 
         for name, config in agents.items():
-            assert isinstance(config["model"], str), f"Agent '{name}' model must be a string"
+            assert isinstance(config["model"], str), (
+                f"Agent '{name}' model must be a string"
+            )
 
     def test_agent_tools_is_list(self, agents_yml_content: dict) -> None:
         """Verify agent tools is a list when present."""
@@ -137,7 +139,9 @@ class TestAgentDefinitions:
 
         for name, config in agents.items():
             if "tools" in config:
-                assert isinstance(config["tools"], list), f"Agent '{name}' tools must be a list"
+                assert isinstance(config["tools"], list), (
+                    f"Agent '{name}' tools must be a list"
+                )
 
     def test_agent_max_tokens_is_int(self, agents_yml_content: dict) -> None:
         """Verify max_tokens is an integer when present."""
@@ -148,7 +152,9 @@ class TestAgentDefinitions:
                 assert isinstance(config["max_tokens"], int), (
                     f"Agent '{name}' max_tokens must be int"
                 )
-                assert config["max_tokens"] > 0, f"Agent '{name}' max_tokens must be positive"
+                assert config["max_tokens"] > 0, (
+                    f"Agent '{name}' max_tokens must be positive"
+                )
 
     def test_agent_temperature_is_number(self, agents_yml_content: dict) -> None:
         """Verify temperature is a number when present."""
@@ -204,7 +210,9 @@ class TestToolDefinitions:
                 )
                 if "properties" in params:
                     for pname, pconfig in params["properties"].items():
-                        assert "type" in pconfig, f"Tool '{name}' param '{pname}' missing type"
+                        assert "type" in pconfig, (
+                            f"Tool '{name}' param '{pname}' missing type"
+                        )
                         assert pconfig["type"] in valid_types, (
                             f"Tool '{name}' param '{pname}' has invalid type"
                         )
@@ -218,7 +226,9 @@ class TestToolDefinitions:
             agent_tools = agent_config.get("tools", [])
             for tool_entry in agent_tools:
                 # Agent tools are list of {name: ..., enabled: ...} dicts
-                tool_name = tool_entry["name"] if isinstance(tool_entry, dict) else tool_entry
+                tool_name = (
+                    tool_entry["name"] if isinstance(tool_entry, dict) else tool_entry
+                )
                 assert tool_name in tools, (
                     f"Agent '{agent_name}' references undefined tool '{tool_name}'"
                 )
@@ -307,7 +317,10 @@ class TestSchemaValidation:
         """Verify validate_agents_yml returns AgentsYmlSchema."""
         monkeypatch.setenv("OPENAI_API_KEY", "sk-test-key")
 
-        from fontlab_aidus_agentus.core.config import AgentsYmlSchema, validate_agents_yml
+        from fontlab_aidus_agentus.core.config import (
+            AgentsYmlSchema,
+            validate_agents_yml,
+        )
 
         result = validate_agents_yml(agents_yml_path)
         assert isinstance(result, AgentsYmlSchema)

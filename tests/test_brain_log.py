@@ -27,14 +27,20 @@ def test_feed_when_info_json_keeps_it_quiet_but_in_tail(log, printed):
     assert printed == [] and "starting_acp_server" in log.tail()[0]
 
 
-@pytest.mark.parametrize("level", ["warning", "error", "critical", "exception", "ERROR"])
+@pytest.mark.parametrize(
+    "level", ["warning", "error", "critical", "exception", "ERROR"]
+)
 def test_feed_when_warning_or_worse_prints_to_output(log, printed, level):
     log.feed(record(level, "boom"))
-    assert len(printed) == 1 and printed[0].startswith("[Aidus brain] ") and "boom" in printed[0]
+    assert (
+        len(printed) == 1
+        and printed[0].startswith("[Aidus brain] ")
+        and "boom" in printed[0]
+    )
 
 
 def test_feed_when_plain_text_traceback_prints(log, printed):
-    log.feed("Traceback (most recent call last):\n  File \"x\"\nImportError: agentpool\n")
+    log.feed('Traceback (most recent call last):\n  File "x"\nImportError: agentpool\n')
     assert len(printed) == 3 and log.tail(1) == ["ImportError: agentpool"]
 
 
@@ -74,8 +80,10 @@ def test_print_limit_when_exceeded_announces_suppression_once(log, printed):
 
 
 def test_feed_when_blank_or_non_object_json(log, printed):
-    log.feed("\n   \n[1, 2]\n\"text\"\n")
-    assert len(log.tail()) == 2 and len(printed) == 2, "Non-object JSON is shown like plain text"
+    log.feed('\n   \n[1, 2]\n"text"\n')
+    assert len(log.tail()) == 2 and len(printed) == 2, (
+        "Non-object JSON is shown like plain text"
+    )
 
 
 def test_summary_when_empty_or_filled(log):
@@ -86,9 +94,13 @@ def test_summary_when_empty_or_filled(log):
 
 def test_finish_when_stderr_ends_without_newline_keeps_the_text(log, printed):
     log.feed("Fatal: missing dependency")
-    assert "Fatal: missing dependency" in log.summary(), "Pending text is part of the diagnostics"
+    assert "Fatal: missing dependency" in log.summary(), (
+        "Pending text is part of the diagnostics"
+    )
     log.finish()
-    assert log.tail(1) == ["Fatal: missing dependency"] and printed[-1].endswith("missing dependency")
+    assert log.tail(1) == ["Fatal: missing dependency"] and printed[-1].endswith(
+        "missing dependency"
+    )
 
 
 def test_new_process_when_called_starts_an_empty_tail(log):

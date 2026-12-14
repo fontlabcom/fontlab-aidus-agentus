@@ -1,5 +1,6 @@
 # this_file: tests/test_standalone_bootstrap.py
 """Run the shipped bootstrap against owned wheels and disposable data folders."""
+
 import io
 import json
 import sys
@@ -70,7 +71,9 @@ def test_bootstrap_when_wheel_installed_then_reuse_and_metadata_are_real(bootstr
 
 
 @pytest.mark.parametrize("failure", ["metadata", "capability", "old", "unsafe"])
-def test_bootstrap_when_replacement_invalid_then_previous_files_survive(bootstrap, failure):
+def test_bootstrap_when_replacement_invalid_then_previous_files_survive(
+    bootstrap, failure
+):
     ns = bootstrap
     site = ns["site"]()
     old = site / "fontlab_instamix"
@@ -79,7 +82,9 @@ def test_bootstrap_when_replacement_invalid_then_previous_files_survive(bootstra
     version = "1.0.9" if failure == "old" else "1.0.18"
     changes = {}
     if failure == "metadata":
-        changes[f"fontlab_python_instamix-{version}.dist-info/METADATA"] = "Name: wrong\nVersion: 1.0.18\n"
+        changes[f"fontlab_python_instamix-{version}.dist-info/METADATA"] = (
+            "Name: wrong\nVersion: 1.0.18\n"
+        )
     if failure == "capability":
         changes["fontlab_instamix/extension.py"] = ""
     if failure == "unsafe":
@@ -92,7 +97,9 @@ def test_bootstrap_when_replacement_invalid_then_previous_files_survive(bootstra
     assert not (site / "escape").exists()
 
 
-def test_download_when_same_self_path_or_conflicting_build_then_deduplicates_or_refuses(bootstrap):
+def test_download_when_same_self_path_or_conflicting_build_then_deduplicates_or_refuses(
+    bootstrap,
+):
     ns = bootstrap
     root = ns["HERE"] / "fontlab-python-instamix"
     root.mkdir()
@@ -108,13 +115,28 @@ def test_download_when_same_self_path_or_conflicting_build_then_deduplicates_or_
     assert not (root / "refused").exists()
 
 
-def test_download_when_pypi_response_or_bad_digest_then_validates_before_extract(bootstrap, monkeypatch):
+def test_download_when_pypi_response_or_bad_digest_then_validates_before_extract(
+    bootstrap, monkeypatch
+):
     ns = bootstrap
     local = wheel(ns["HERE"])
     blob = local.read_bytes()
     local.unlink()
-    info = {"urls": [{"packagetype": "bdist_wheel", "filename": "fixture-py3-none-any.whl", "url": "wheel", "digests": {"sha256": ns["hashlib"].sha256(blob).hexdigest()}}]}
-    monkeypatch.setitem(ns, "fetch", lambda url, timeout: blob if url == "wheel" else json.dumps(info).encode())
+    info = {
+        "urls": [
+            {
+                "packagetype": "bdist_wheel",
+                "filename": "fixture-py3-none-any.whl",
+                "url": "wheel",
+                "digests": {"sha256": ns["hashlib"].sha256(blob).hexdigest()},
+            }
+        ]
+    }
+    monkeypatch.setitem(
+        ns,
+        "fetch",
+        lambda url, timeout: blob if url == "wheel" else json.dumps(info).encode(),
+    )
     ns["download"](ns["HERE"] / "stage")
     assert (ns["HERE"] / "stage/fontlab_instamix/__init__.py").is_file()
     info["urls"][0]["digests"]["sha256"] = "0" * 64
@@ -123,26 +145,38 @@ def test_download_when_pypi_response_or_bad_digest_then_validates_before_extract
     assert not (ns["HERE"] / "refused").exists()
 
 
-def test_fetch_when_success_or_certificate_failure_then_uses_verified_transport(bootstrap, monkeypatch):
+def test_fetch_when_success_or_certificate_failure_then_uses_verified_transport(
+    bootstrap, monkeypatch
+):
     ns = bootstrap
-    monkeypatch.setattr(ns["urllib"].request, "urlopen", lambda *a, **k: io.BytesIO(b"response"))
+    monkeypatch.setattr(
+        ns["urllib"].request, "urlopen", lambda *a, **k: io.BytesIO(b"response")
+    )
     assert ns["fetch"]("https://fixture.invalid", 1) == b"response"
+
     def fail(*a, **k):
         raise ns["urllib"].error.URLError(ns["ssl"].SSLCertVerificationError("fixture"))
+
     monkeypatch.setattr(ns["urllib"].request, "urlopen", fail)
     monkeypatch.setattr(sys, "platform", "darwin")
     is_file = Path.is_file
-    monkeypatch.setattr(Path, "is_file", lambda path: path == Path("/usr/bin/curl") or is_file(path))
+    monkeypatch.setattr(
+        Path, "is_file", lambda path: path == Path("/usr/bin/curl") or is_file(path)
+    )
     commands = []
+
     def run(command, **kwargs):
         commands.append((command, kwargs))
         return SimpleNamespace(returncode=0, stdout=b"curl response")
+
     monkeypatch.setattr(ns["subprocess"], "run", run)
     assert ns["fetch"]("https://fixture.invalid", 1) == b"curl response"
     assert "--proto-redir" in commands[0][0] and "=https" in commands[0][0]
 
 
-def test_entry_when_project_fails_then_prints_committed_and_incomplete_records(bootstrap, capsys):
+def test_entry_when_project_fails_then_prints_committed_and_incomplete_records(
+    bootstrap, capsys
+):
     ns = bootstrap
     code = """def _legacy_rollback(*a): pass
 def install_project(*a):

@@ -22,7 +22,7 @@ path. These commands run in a terminal **at this repository's root**.
    Remopy's in-FontLab enable helper needs only the host's `fontlab` module;
    its external MCP dependencies belong in the brain environment.
 
-2. In FontLab's Python console, make that host folder importable:
+1. In FontLab's Python console, make that host folder importable:
 
    ```python
    import os, site
@@ -35,7 +35,7 @@ path. These commands run in a terminal **at this repository's root**.
    FontLab, or have your FontLab environment setup add it on each launch. The
    Scripts-menu folder link alone does not install the package or add this path.
 
-3. Create the separate brain environment and install the real AI dependencies:
+1. Create the separate brain environment and install the real AI dependencies:
 
    ```sh
    uv venv --python 3.13 ~/.local/share/fontlab-aidus/brain
@@ -47,7 +47,7 @@ path. These commands run in a terminal **at this repository's root**.
    instead of the wheel. On Windows use the environment's `Scripts/python.exe`
    wherever these examples use `bin/python`.
 
-4. Set `python_exe` and provider-key sources in the host JSON file as described
+1. Set `python_exe` and provider-key sources in the host JSON file as described
    in [CONFIGURE.md](configure.md). The bundled manifest uses OpenAI for the
    copilot/analyst and Anthropic for the coder. Configure both providers, or
    [supply your own manifest](guides/architecture.md#agents-and-models).
@@ -57,6 +57,5 @@ For an existing release, substitute its downloaded Aidus wheel for `.` and use
 See [RELEASE.md](https://github.com/fontlabcom/fontlab-aidus-agentus/blob/b41fac3ae9d0719d07dd56eb5150c56725cc09b3/RELEASE.md) for v0.2.0 hashes and its historical verification.
 **The new menu scripts require the current checkout's host package**; v0.2.0
 predates the installed launcher helpers. No PyPI installation is assumed.
-
 
 See [configuration](configure.md) and [dock startup](dock-and-acp.md#run-in-fontlab).

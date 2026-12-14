@@ -12,7 +12,9 @@ mcp = FastMCP("FontLab fixture")
 @mcp.tool()
 def list_fonts() -> list[dict]:
     """List fixture fonts, recording actual execution for the end-to-end test."""
-    Path(os.environ["AIDUS_MCP_TEST_LOG"]).write_text("list_fonts called", encoding="utf-8")
+    Path(os.environ["AIDUS_MCP_TEST_LOG"]).write_text(
+        "list_fonts called", encoding="utf-8"
+    )
     return [{"id": "fixture-font", "family": "Fixture"}]
 
 

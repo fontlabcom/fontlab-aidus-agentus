@@ -131,7 +131,9 @@ class TestJsonRpcResponseFormat:
         assert "result" in success_resp
         assert "error" not in success_resp
 
-        error_resp = make_jsonrpc_response(1, error={"code": -32600, "message": "Invalid Request"})
+        error_resp = make_jsonrpc_response(
+            1, error={"code": -32600, "message": "Invalid Request"}
+        )
         assert "error" in error_resp
         assert "result" not in error_resp
 
@@ -223,7 +225,9 @@ class TestACPProtocol:
 
     def test_initialize_request_format(self) -> None:
         """Test initialize request has required fields."""
-        req = make_jsonrpc_request("initialize", {"protocolVersion": "2025-03-26"}, id=1)
+        req = make_jsonrpc_request(
+            "initialize", {"protocolVersion": "2025-03-26"}, id=1
+        )
         assert req["method"] == "initialize"
         assert req["params"]["protocolVersion"] == "2025-03-26"
 

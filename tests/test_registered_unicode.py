@@ -1,5 +1,6 @@
 # this_file: tests/test_registered_unicode.py
 """Read the registered FontGate record without exporting an flGlyph."""
+
 from types import SimpleNamespace
 
 import pytest
@@ -37,9 +38,14 @@ def owned(monkeypatch):
 
     glyph = Glyph()
     # Native findPackageId is keyed by the FontGate id (fgId), not flPackage.id.
-    workspace = SimpleNamespace(findPackageId=lambda identity: registered if identity == 301 else None)
-    monkeypatch.setattr(executor, "fl", SimpleNamespace(
-        flWorkspace=SimpleNamespace(instance=lambda: workspace)))
+    workspace = SimpleNamespace(
+        findPackageId=lambda identity: registered if identity == 301 else None
+    )
+    monkeypatch.setattr(
+        executor,
+        "fl",
+        SimpleNamespace(flWorkspace=SimpleNamespace(instance=lambda: workspace)),
+    )
     return glyph, registered, font, workspace
 
 
@@ -50,11 +56,24 @@ def test_unicode_when_registered_then_preserves_value(owned, value):
     assert executor.FontLabExecutor()._native_unicode(glyph) == value
 
 
-@pytest.mark.parametrize("case", [
-    "no-owner", "null-owner", "missing-owner", "null-registered",
-    "package-id", "fontgate-id", "missing-font", "font-id",
-    "missing-name", "duplicate-name", "missing-record", "record-name", "record-id",
-])
+@pytest.mark.parametrize(
+    "case",
+    [
+        "no-owner",
+        "null-owner",
+        "missing-owner",
+        "null-registered",
+        "package-id",
+        "fontgate-id",
+        "missing-font",
+        "font-id",
+        "missing-name",
+        "duplicate-name",
+        "missing-record",
+        "record-name",
+        "record-id",
+    ],
+)
 def test_unicode_when_ownership_ambiguous_then_refuses(owned, case):
     glyph, registered, font, workspace = owned
     if case == "no-owner":

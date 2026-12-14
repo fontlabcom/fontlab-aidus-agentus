@@ -59,4 +59,11 @@ def shutdown() -> None:
     _shutdown_fn()
 
 
-__all__ = ["__version__", "parse_version", "is_compatible", "bootstrap", "run", "shutdown"]
+__all__ = [
+    "__version__",
+    "parse_version",
+    "is_compatible",
+    "bootstrap",
+    "run",
+    "shutdown",
+]

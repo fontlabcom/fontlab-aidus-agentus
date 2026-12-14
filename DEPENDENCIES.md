@@ -35,7 +35,7 @@ API references checked: AgentPool 2.8.8 installed source (`agentpool.models.mani
 - `acp` (`acp_server.py`) is vendored inside the agentpool 2.8.8 wheel; it is not a
   separate distribution, and the agentpool pin covers it.
 - Provider SDKs (openai 2.16.0, anthropic 0.77.0, mistralai 1.9.11, google-genai 1.61.0),
-  pydantic-ai-slim/pydantic-graph 1.50.0 and ag-ui-protocol <0.2 are pinned for
+  pydantic-ai-slim/pydantic-graph 1.50.0 and ag-ui-protocol \<0.2 are pinned for
   AgentPool 2.8.8 compatibility. Each is one or more major versions behind (latest:
   openai 3.31, anthropic 1.14, mistralai 3.2, google-genai 2.31, pydantic-ai 2.56,
   ag-ui-protocol 1.0). They will not receive upstream fixes.
@@ -55,7 +55,6 @@ API references checked: AgentPool 2.8.8 installed source (`agentpool.models.mani
 - The new installer and tests use only the standard library. The host-side test
   environment (`.venv-host`) holds pytest, pytest-asyncio, pytest-cov and
   fontlab-remopy without dependencies, mirroring what FontLab itself imports.
-
 
 ## Documentation only
 

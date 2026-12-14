@@ -1,6 +1,7 @@
 ---
 this_file: src_docs/md/guides/architecture.md
 ---
+
 # How Aidus Agentus works
 
 FontLab's embedded Python and modern AI dependencies have different interpreter
@@ -19,14 +20,14 @@ External Python 3.13+                       v
                             OR plugin tool request -> embedded executor
 ```
 
-| Location | Responsibility |
-| --- | --- |
-| `src/fontlab_aidus_agentus/` | Lazy public `run()`/`shutdown()`, Scripts-menu helpers and production ACP entry points. |
+| Location                            | Responsibility                                                                                           |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `src/fontlab_aidus_agentus/`        | Lazy public `run()`/`shutdown()`, Scripts-menu helpers and production ACP entry points.                  |
 | `src/fontlab_aidus_agentus/plugin/` | PythonQt dock, JSON configuration, request/session state, child transport and fallback FontLab executor. |
-| `src/fontlab_aidus_agentus/core/` | AgentPool manifest translation, provider models, ACP service and role-specific FontLab tool policy. |
-| `fontlab-remopy` (dependency) | Native bridge discovery, authenticated MCP transport/relay and MCP enablement. |
-| `Scripts/Aidus Agentus/` | Three small menu scripts importing installed helpers; no package implementation or credentials. |
-| `run_in_fontlab/` | Developer checks and the PythonQt introspector, run inside FontLab by hand. |
+| `src/fontlab_aidus_agentus/core/`   | AgentPool manifest translation, provider models, ACP service and role-specific FontLab tool policy.      |
+| `fontlab-remopy` (dependency)       | Native bridge discovery, authenticated MCP transport/relay and MCP enablement.                           |
+| `Scripts/Aidus Agentus/`            | Three small menu scripts importing installed helpers; no package implementation or credentials.          |
+| `run_in_fontlab/`                   | Developer checks and the PythonQt introspector, run inside FontLab by hand.                              |
 
 The base wheel has no runtime dependencies. `fontlab` and PythonQt come from
 FontLab. The optional brain extra installs the pinned AI stack in Python 3.13+.
@@ -52,11 +53,11 @@ plugin's restricted execution namespace. Inspect results and verify font edits.
 
 The bundled `agents.yml` declares:
 
-| Agent | Bundled model | Role |
-| --- | --- | --- |
-| `fontlab_copilot` | `openai:gpt-4o` | Main chat agent, including editing tools. |
-| `fontlab_coder` | `anthropic:claude-sonnet-4-20250514` | Script-oriented tools. |
-| `fontlab_analyst` | `openai:gpt-4o-mini` | Read-only tools. |
+| Agent             | Bundled model                        | Role                                      |
+| ----------------- | ------------------------------------ | ----------------------------------------- |
+| `fontlab_copilot` | `openai:gpt-4o`                      | Main chat agent, including editing tools. |
+| `fontlab_coder`   | `anthropic:claude-sonnet-4-20250514` | Script-oriented tools.                    |
+| `fontlab_analyst` | `openai:gpt-4o-mini`                 | Read-only tools.                          |
 
 These are bundled identifiers, not a promise of present-day provider availability.
 There is no dock model picker or automatic routing between these roles: the
@@ -80,13 +81,13 @@ Set these in the process launching FontLab (or in its Python console through
 `os.environ` before startup). A terminal export alone does not change a running
 FontLab process. For an external ACP client, set them in that client's environment.
 
-| Variable | Effect |
-| --- | --- |
-| `AIDUS_CONFIG` | Sole host JSON path; `~` is expanded. See [CONFIGURE.md](../configure.md). |
-| `AIDUS_PYTHON` | Overrides JSON `python_exe`. |
-| `AIDUS_AGENTS_CONFIG` | External brain manifest path; use an absolute path, with no `~`. |
-| `AIDUS_FONTLAB_MCP` | `off` disables discovery and selects fallback tools; any other value attempts discovery. |
-| `AIDUS_FONTLAB_MCP_COMMAND` | Explicit native bridge executable passed to Remopy discovery. |
+| Variable                    | Effect                                                                                   |
+| --------------------------- | ---------------------------------------------------------------------------------------- |
+| `AIDUS_CONFIG`              | Sole host JSON path; `~` is expanded. See [CONFIGURE.md](../configure.md).               |
+| `AIDUS_PYTHON`              | Overrides JSON `python_exe`.                                                             |
+| `AIDUS_AGENTS_CONFIG`       | External brain manifest path; use an absolute path, with no `~`.                         |
+| `AIDUS_FONTLAB_MCP`         | `off` disables discovery and selects fallback tools; any other value attempts discovery. |
+| `AIDUS_FONTLAB_MCP_COMMAND` | Explicit native bridge executable passed to Remopy discovery.                            |
 
 Host JSON is not the legacy core `Settings` class. Its `core_host`/`core_port`
 and `.env` assumptions do not configure the production stdio server.

@@ -9,10 +9,10 @@ Release: https://github.com/fontlabcom/fontlab-aidus-agentus/releases/tag/v0.2.0
 Code commit: `16a6507b8452c0c091f1fdcd642cd51b6a5df18e`. The annotated tag is unchanged; this document is
 completion evidence added after actual publication.
 
-| Asset | SHA256 |
-| --- | --- |
+| Asset                                                                                                                                                                     | SHA256                                                             |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | [fontlab_aidus_agentus-0.2.0-py3-none-any.whl](https://github.com/fontlabcom/fontlab-aidus-agentus/releases/download/v0.2.0/fontlab_aidus_agentus-0.2.0-py3-none-any.whl) | `f460d745b28c6df45b2f1ca5716d73bf8c63d061be1b17b2947d7a6f86df6b58` |
-| [fontlab_aidus_agentus-0.2.0.tar.gz](https://github.com/fontlabcom/fontlab-aidus-agentus/releases/download/v0.2.0/fontlab_aidus_agentus-0.2.0.tar.gz) | `090462946a0cec7017f9c9404c2c6d20f77c0623c6857c5ca1e7d50904b75792` |
+| [fontlab_aidus_agentus-0.2.0.tar.gz](https://github.com/fontlabcom/fontlab-aidus-agentus/releases/download/v0.2.0/fontlab_aidus_agentus-0.2.0.tar.gz)                     | `090462946a0cec7017f9c9404c2c6d20f77c0623c6857c5ca1e7d50904b75792` |
 
 Published checksum asset: https://github.com/fontlabcom/fontlab-aidus-agentus/releases/download/v0.2.0/SHA256SUMS
 

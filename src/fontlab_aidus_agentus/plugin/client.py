@@ -40,6 +40,7 @@ except ModuleNotFoundError as exc:
 
 if PythonQt is not None:
     from PythonQt.QtCore import Signal
+
     try:
         from PythonQt.QtCore import QObject
     except ImportError:
@@ -182,13 +183,17 @@ class AidusAgentusClient(QObject):  # type: ignore[misc]
         request: Dict[str, Any] = {
             "jsonrpc": "2.0",
             "id": request_id,
-            "method": method.replace("session.", "session/") if self._modern_acp else method,
+            "method": method.replace("session.", "session/")
+            if self._modern_acp
+            else method,
         }
         if params is not None:
             request["params"] = params
         return request
 
-    def _send_request(self, method: str, params: Optional[Dict[str, Any]] = None) -> bool:
+    def _send_request(
+        self, method: str, params: Optional[Dict[str, Any]] = None
+    ) -> bool:
         """Send a JSON-RPC 2.0 request to the server."""
         if self._transport is None:
             return False
@@ -271,7 +276,9 @@ class AidusAgentusClient(QObject):  # type: ignore[misc]
         if self._modern_acp:
             params["prompt"] = [{"type": "text", "text": text}]
         else:
-            params["messages"] = [{"role": "user", "content": [{"type": "text", "text": text}]}]
+            params["messages"] = [
+                {"role": "user", "content": [{"type": "text", "text": text}]}
+            ]
         success = self._send_request("session.prompt", params)
 
         if not success:
@@ -314,7 +321,9 @@ class AidusAgentusClient(QObject):  # type: ignore[misc]
         result = message.get("result", {})
 
         # Get the original method for this request
-        method = self._pending_requests.pop(msg_id, None) if msg_id is not None else None
+        method = (
+            self._pending_requests.pop(msg_id, None) if msg_id is not None else None
+        )
 
         # E4.07: Initialize response with version check (E7.15)
         if method == "initialize" and "protocolVersion" in result:
@@ -406,7 +415,9 @@ class AidusAgentusClient(QObject):  # type: ignore[misc]
             if content.get("type") == "text" and content.get("text"):
                 self._assistant_chunks.append(content["text"])
         if update.get("sessionUpdate") in ("tool_call", "tool_call_update"):
-            self.chatUpdate.emit("tool", update.get("title", update.get("status", "Tool update")))
+            self.chatUpdate.emit(
+                "tool", update.get("title", update.get("status", "Tool update"))
+            )
         # E4.10: Text content
         if "content" in params:
             for item in params["content"]:
@@ -439,7 +450,9 @@ class AidusAgentusClient(QObject):  # type: ignore[misc]
 
         self._send_tool_result(tool_id, tool_name, result)
 
-    def _execute_tool_safely(self, tool_name: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def _execute_tool_safely(
+        self, tool_name: str, arguments: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Execute tool with error handling."""
         if self._executor is None:
             return {"error": "No executor configured"}
@@ -449,7 +462,9 @@ class AidusAgentusClient(QObject):  # type: ignore[misc]
         except Exception as e:
             return {"error": str(e)}
 
-    def _send_tool_result(self, tool_id: str, tool_name: str, result: Dict[str, Any]) -> None:
+    def _send_tool_result(
+        self, tool_id: str, tool_name: str, result: Dict[str, Any]
+    ) -> None:
         """Send tool result back to server (E4.13)."""
         try:
             result_text = json.dumps(result, ensure_ascii=False)
@@ -504,7 +519,11 @@ class AidusAgentusClient(QObject):  # type: ignore[misc]
         error_msg = error.get("message", "Unknown error")
 
         # Clear pending request
-        method = self._pending_requests.pop(msg_id, "unknown") if msg_id is not None else "unknown"
+        method = (
+            self._pending_requests.pop(msg_id, "unknown")
+            if msg_id is not None
+            else "unknown"
+        )
 
         self.errorOccurred.emit(code, error_msg)
         self.chatUpdate.emit("error", "[%s] %s: %s" % (method, code, error_msg))

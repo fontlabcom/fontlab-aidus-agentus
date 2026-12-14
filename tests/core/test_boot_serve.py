@@ -21,7 +21,9 @@ def _reset_structlog():
 
 
 @pytest.mark.parametrize("tty", [True, False])
-def test_configure_logging_when_stderr_tty_then_console_else_json(monkeypatch, capsys, tty):
+def test_configure_logging_when_stderr_tty_then_console_else_json(
+    monkeypatch, capsys, tty
+):
     monkeypatch.setattr(sys.stderr, "isatty", lambda: tty, raising=False)
     boot.configure_logging()
     structlog.get_logger().info("probe_event", key="value")
@@ -30,7 +32,11 @@ def test_configure_logging_when_stderr_tty_then_console_else_json(monkeypatch, c
         assert "probe_event" in line and not line.startswith("{")
     else:
         record = json.loads(line)
-        assert record["event"] == "probe_event" and record["key"] == "value" and record["level"] == "info"
+        assert (
+            record["event"] == "probe_event"
+            and record["key"] == "value"
+            and record["level"] == "info"
+        )
 
 
 def test_get_config_path_when_env_set_then_override(monkeypatch):
@@ -48,10 +54,13 @@ def test_main_when_serve_completes_then_zero(monkeypatch):
     assert boot.main() == 0 and called
 
 
-@pytest.mark.parametrize(("error", "needle"), [
-    (ImportError("no agentpool"), "import_failed"),
-    (RuntimeError("boom"), "startup_failed"),
-])
+@pytest.mark.parametrize(
+    ("error", "needle"),
+    [
+        (ImportError("no agentpool"), "import_failed"),
+        (RuntimeError("boom"), "startup_failed"),
+    ],
+)
 def test_main_when_serve_fails_then_one_and_logged(monkeypatch, capsys, error, needle):
     async def failing():
         raise error
@@ -63,7 +72,9 @@ def test_main_when_serve_fails_then_one_and_logged(monkeypatch, capsys, error, n
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("bridge", [None, "bridge-server"])
-async def test_serve_when_backend_discovered_then_pool_runs_stdio_server(monkeypatch, tmp_path, capsys, bridge):
+async def test_serve_when_backend_discovered_then_pool_runs_stdio_server(
+    monkeypatch, tmp_path, capsys, bridge
+):
     import agentpool
     import agentpool.models.manifest as manifest_module
 
@@ -110,7 +121,11 @@ async def test_serve_when_backend_discovered_then_pool_runs_stdio_server(monkeyp
     monkeypatch.setattr(acp_server, "serve_stdio", fake_serve_stdio)
     monkeypatch.setattr(sys.stderr, "isatty", lambda: False, raising=False)
     protocol = io.BytesIO()
-    monkeypatch.setattr(sys, "stdout", SimpleNamespace(buffer=protocol, write=sys.stderr.write, flush=lambda: None))
+    monkeypatch.setattr(
+        sys,
+        "stdout",
+        SimpleNamespace(buffer=protocol, write=sys.stderr.write, flush=lambda: None),
+    )
 
     await boot.serve()
 

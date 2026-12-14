@@ -102,7 +102,6 @@ def get_api_key(config: Dict[str, Any], provider: str) -> Optional[str]:
     return None
 
 
-
 def child_environment(config: Dict[str, Any]) -> Dict[str, str]:
     """Resolve configured key sources only into canonical child variables."""
     aliases = {"mistralai": "mistral", "gemini": "google"}
@@ -153,14 +152,19 @@ def check_first_run_setup() -> Dict[str, Any]:
     project_dir = os.path.dirname(plugin_dir)
     from pathlib import Path
     import fontlab_aidus_agentus
-    core_dir = config.get("core_path") or str(Path(fontlab_aidus_agentus.__file__).parent)
+
+    core_dir = config.get("core_path") or str(
+        Path(fontlab_aidus_agentus.__file__).parent
+    )
     boot_script = os.path.join(core_dir, "core_launcher.py")
     if config.get("core_path") and not os.path.exists(boot_script):
         boot_script = os.path.join(core_dir, "boot.py")
 
     if not os.path.exists(boot_script):
         issues.append("Core boot.py not found at %s" % boot_script)
-        hints.append("Install fontlab-aidus-agentus[brain] in external Python 3.13+ and set AIDUS_PYTHON")
+        hints.append(
+            "Install fontlab-aidus-agentus[brain] in external Python 3.13+ and set AIDUS_PYTHON"
+        )
 
     return {
         "ready": len(issues) == 0,

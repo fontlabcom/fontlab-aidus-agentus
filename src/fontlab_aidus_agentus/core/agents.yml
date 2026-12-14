@@ -13,9 +13,7 @@
 #
 # Tool Configuration:
 #   tools: [{name: tool_name, enabled: true/false}]
-
 default_agent: fontlab_copilot
-
 agents:
   fontlab_copilot:
     type: native
@@ -34,7 +32,6 @@ agents:
         enabled: true
     max_tokens: 4096
     temperature: 0.7
-
   fontlab_coder:
     type: native
     # claude-sonnet-4 — strongest code generation, 200K context. Reserved for the
@@ -48,7 +45,6 @@ agents:
         enabled: true
     max_tokens: 8192
     temperature: 0.3
-
   fontlab_analyst:
     type: native
     # gpt-4o-mini — cheapest tier, 128K context. Read-only analyst; no font-mutating
@@ -62,13 +58,11 @@ agents:
         enabled: true
     max_tokens: 2048
     temperature: 0.5
-
 # Tool definitions
 tools:
   get_current_glyph_info:
     description: Get information about the currently selected glyph in FontLab
     parameters: {}
-
   set_glyph_metrics:
     description: Set the metrics (width, left/right sidebearings) of the current glyph
     parameters:
@@ -84,7 +78,6 @@ tools:
           type: integer
           description: Right side bearing
       required: []
-
   run_fontlab_script:
     description: Execute arbitrary Python code in FontLab's environment
     parameters:
@@ -95,7 +88,6 @@ tools:
           description: Python code to execute in FontLab
       required:
         - script
-
 # Prompts (inline backup if file not found)
 prompts:
   fontlab_api.md: |

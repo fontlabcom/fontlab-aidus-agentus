@@ -7,7 +7,11 @@ import stat
 import pytest
 
 from fontlab_aidus_agentus.plugin import transport as transport_module
-from fontlab_aidus_agentus.plugin.transport import MAX_CHUNK_SIZE, ACPTransport, TransportState
+from fontlab_aidus_agentus.plugin.transport import (
+    MAX_CHUNK_SIZE,
+    ACPTransport,
+    TransportState,
+)
 
 
 class Signal:
@@ -71,9 +75,16 @@ class FakeProcess:
 
     def waitForFinished(self, timeout):
         self.calls.append(("waitForFinished", timeout))
-        last = [c[0] for c in self.calls if c[0] in ("closeWriteChannel", "terminate", "kill")][-1]
-        return {"closeWriteChannel": FakeProcess.finishes_on_close,
-                "terminate": FakeProcess.finishes_on_terminate, "kill": True}[last]
+        last = [
+            c[0]
+            for c in self.calls
+            if c[0] in ("closeWriteChannel", "terminate", "kill")
+        ][-1]
+        return {
+            "closeWriteChannel": FakeProcess.finishes_on_close,
+            "terminate": FakeProcess.finishes_on_terminate,
+            "kill": True,
+        }[last]
 
     def terminate(self):
         self.calls.append(("terminate",))
@@ -109,7 +120,9 @@ class FakeTimer:
 @pytest.fixture
 def qt(monkeypatch):
     FakeProcess.instances = []
-    FakeProcess.started_ok = FakeProcess.finishes_on_close = FakeProcess.finishes_on_terminate = True
+    FakeProcess.started_ok = FakeProcess.finishes_on_close = (
+        FakeProcess.finishes_on_terminate
+    ) = True
     monkeypatch.setattr(transport_module, "QProcess", FakeProcess)
     monkeypatch.setattr(transport_module, "QProcessEnvironment", FakeEnvironment)
     monkeypatch.setattr(transport_module, "QTimer", FakeTimer)
@@ -142,16 +155,24 @@ def make(paths, **kwargs):
     return transport, events
 
 
-def test_start_when_paths_valid_launches_child_with_env_cwd_and_args(qt, paths, tmp_path):
-    transport, events = make(paths, working_dir=tmp_path, environment={"OPENAI_API_KEY": "k"})
+def test_start_when_paths_valid_launches_child_with_env_cwd_and_args(
+    qt, paths, tmp_path
+):
+    transport, events = make(
+        paths, working_dir=tmp_path, environment={"OPENAI_API_KEY": "k"}
+    )
     assert transport.start(["--flag"]) == (True, None)
     process = qt.instances[-1]
     assert ("start", paths[0], [paths[1], "--flag"]) in process.calls
-    assert process.env.values == {"PATH": "/bin", "OPENAI_API_KEY": "k"}, "Parent env preserved, key added"
+    assert process.env.values == {"PATH": "/bin", "OPENAI_API_KEY": "k"}, (
+        "Parent env preserved, key added"
+    )
     assert process.cwd == str(tmp_path)
     assert events["state"] == [TransportState.CONNECTING, TransportState.CONNECTED]
     assert transport._timeout_timer.intervals == [1000]
-    assert [s.__name__ for s in process.readyReadStandardOutput.slots] == ["_on_stdout_ready"]
+    assert [s.__name__ for s in process.readyReadStandardOutput.slots] == [
+        "_on_stdout_ready"
+    ]
 
 
 def test_start_when_no_environment_does_not_replace_process_env(qt, paths):
@@ -212,8 +233,14 @@ def test_stop_when_child_exits_on_eof_closes_stdin_only(qt, paths):
     process = qt.instances[-1]
     transport.stop()
     names = [c[0] for c in process.calls]
-    assert "closeWriteChannel" in names and "terminate" not in names and "kill" not in names
-    assert transport.state() == TransportState.DISCONNECTED and transport._process is None
+    assert (
+        "closeWriteChannel" in names
+        and "terminate" not in names
+        and "kill" not in names
+    )
+    assert (
+        transport.state() == TransportState.DISCONNECTED and transport._process is None
+    )
 
 
 def test_stop_when_child_ignores_eof_terminates_then_kills(qt, paths):
@@ -222,8 +249,11 @@ def test_stop_when_child_ignores_eof_terminates_then_kills(qt, paths):
     transport.start()
     process = qt.instances[-1]
     transport.stop(timeout_ms=10)
-    assert [c[0] for c in process.calls if c[0] in ("closeWriteChannel", "terminate", "kill")] == [
-        "closeWriteChannel", "terminate", "kill"]
+    assert [
+        c[0]
+        for c in process.calls
+        if c[0] in ("closeWriteChannel", "terminate", "kill")
+    ] == ["closeWriteChannel", "terminate", "kill"]
 
 
 def test_stop_when_not_graceful_kills_immediately(qt, paths):
@@ -243,7 +273,11 @@ def test_stop_when_never_started_is_safe(qt, paths):
 def test_send_when_large_message_writes_bounded_chunks(qt, paths):
     transport, _ = make(paths)
     transport.start()
-    payload = {"id": 1, "method": "session/prompt", "params": {"sessionId": "s", "text": "ą" * MAX_CHUNK_SIZE}}
+    payload = {
+        "id": 1,
+        "method": "session/prompt",
+        "params": {"sessionId": "s", "text": "ą" * MAX_CHUNK_SIZE},
+    }
     assert transport.send(payload)
     writes = qt.instances[-1].writes
     assert len(writes) > 1 and all(len(w) <= MAX_CHUNK_SIZE for w in writes)
@@ -298,8 +332,12 @@ def test_stderr_when_received_is_forwarded_and_tail_flushed_on_finish(qt, paths)
     transport._on_stderr_ready()
     process.finished.emit(0, 0)
     assert events["stderr"][0] == "warn "
-    assert events["stderr"][-1] == "�", "A truncated tail is replaced, not dropped silently"
-    assert events["finished"] == [0] and transport.state() == TransportState.DISCONNECTED
+    assert events["stderr"][-1] == "�", (
+        "A truncated tail is replaced, not dropped silently"
+    )
+    assert (
+        events["finished"] == [0] and transport.state() == TransportState.DISCONNECTED
+    )
 
 
 def test_stdout_and_stderr_when_no_process_or_no_data_are_ignored(qt, paths):
@@ -312,15 +350,27 @@ def test_stdout_and_stderr_when_no_process_or_no_data_are_ignored(qt, paths):
     assert events["message"] == [] and events["stderr"] == []
 
 
-@pytest.mark.parametrize("code,name", [(0, "FailedToStart"), (1, "Crashed"), (2, "Timedout"),
-                                       (3, "WriteError"), (4, "ReadError"), (5, "UnknownError"), (42, "Unknown(42)")])
+@pytest.mark.parametrize(
+    "code,name",
+    [
+        (0, "FailedToStart"),
+        (1, "Crashed"),
+        (2, "Timedout"),
+        (3, "WriteError"),
+        (4, "ReadError"),
+        (5, "UnknownError"),
+        (42, "Unknown(42)"),
+    ],
+)
 def test_process_error_when_signalled_sets_error_without_restart(qt, paths, code, name):
     transport, events = make(paths)
     transport.start()
     qt.instances[-1].errorOccurred.emit(code)
     assert events["error"][-1] == "Process error: %s" % name
     assert transport.state() == TransportState.ERROR
-    assert len(qt.instances) == 1, "Recovery belongs to the client; no automatic restart"
+    assert len(qt.instances) == 1, (
+        "Recovery belongs to the client; no automatic restart"
+    )
 
 
 def test_start_when_process_has_legacy_error_signal_connects_it(qt, paths, monkeypatch):
@@ -401,7 +451,9 @@ def test_set_paths_when_called_updates_launch_target(qt, paths, tmp_path):
 
 
 @pytest.mark.parametrize("graceful", [True, False])
-def test_stop_when_final_wait_fails_retains_child_and_blocks_restart(qt, paths, monkeypatch, graceful):
+def test_stop_when_final_wait_fails_retains_child_and_blocks_restart(
+    qt, paths, monkeypatch, graceful
+):
     transport, events = make(paths)
     transport.start()
     process = qt.instances[-1]
@@ -417,7 +469,9 @@ def test_stop_when_final_wait_fails_retains_child_and_blocks_restart(qt, paths, 
     assert transport._process is None
 
 
-def test_scheduled_reconnect_when_stop_uncertain_does_not_schedule(qt, paths, monkeypatch):
+def test_scheduled_reconnect_when_stop_uncertain_does_not_schedule(
+    qt, paths, monkeypatch
+):
     transport, events = make(paths)
     transport.start()
     process = qt.instances[-1]
@@ -428,7 +482,9 @@ def test_scheduled_reconnect_when_stop_uncertain_does_not_schedule(qt, paths, mo
     assert transport._reconnect_timer is None
 
 
-def test_stop_when_finished_signal_arrives_during_false_wait_accepts_exit(qt, paths, monkeypatch):
+def test_stop_when_finished_signal_arrives_during_false_wait_accepts_exit(
+    qt, paths, monkeypatch
+):
     transport, events = make(paths)
     transport.start()
     process = qt.instances[-1]
@@ -443,7 +499,9 @@ def test_stop_when_finished_signal_arrives_during_false_wait_accepts_exit(qt, pa
     assert transport.state() == TransportState.DISCONNECTED
 
 
-def test_stop_when_late_finished_arrives_reconciles_retained_child(qt, paths, monkeypatch):
+def test_stop_when_late_finished_arrives_reconciles_retained_child(
+    qt, paths, monkeypatch
+):
     transport, events = make(paths)
     transport.start()
     process = qt.instances[-1]
@@ -455,7 +513,9 @@ def test_stop_when_late_finished_arrives_reconciles_retained_child(qt, paths, mo
     assert transport.start()[0] is True
 
 
-def test_stop_when_finished_observer_restarts_refuses_until_stop_returns(qt, paths, monkeypatch):
+def test_stop_when_finished_observer_restarts_refuses_until_stop_returns(
+    qt, paths, monkeypatch
+):
     transport, events = make(paths)
     transport.start()
     process = qt.instances[-1]
@@ -468,6 +528,8 @@ def test_stop_when_finished_observer_restarts_refuses_until_stop_returns(qt, pat
 
     monkeypatch.setattr(process, "waitForFinished", wait)
     assert transport.stop() is True
-    assert starts and starts[0][0] is False, "Stop must not discard a replacement process"
+    assert starts and starts[0][0] is False, (
+        "Stop must not discard a replacement process"
+    )
     assert len(qt.instances) == 1
     assert transport.start()[0] is True

@@ -49,6 +49,7 @@ except ModuleNotFoundError as exc:
 
 if PythonQt is not None:
     from PythonQt.QtCore import QProcess, QProcessEnvironment, QTimer, Signal
+
     try:
         from PythonQt.QtCore import QObject
     except ImportError:
@@ -225,7 +226,14 @@ class ACPTransport(QObject):  # type: ignore[misc]
     # E3.9: Signal emitted when process finishes
     processFinished = Signal(int)
 
-    def __init__(self, python_exe=None, boot_script=None, timeout_seconds=None, working_dir=None, environment=None):
+    def __init__(
+        self,
+        python_exe=None,
+        boot_script=None,
+        timeout_seconds=None,
+        working_dir=None,
+        environment=None,
+    ):
         """
         Initialize the transport.
 
@@ -488,7 +496,11 @@ class ACPTransport(QObject):  # type: ignore[misc]
         # Start process
         process = self._process
         process.start(python_path, args)
-        if not process.waitForStarted(3000) or self._process is not process or self._state == TransportState.ERROR:
+        if (
+            not process.waitForStarted(3000)
+            or self._process is not process
+            or self._state == TransportState.ERROR
+        ):
             error = "Core process failed to start"
             self._set_state(TransportState.ERROR)
             self.processError.emit(error)
@@ -544,7 +556,9 @@ class ACPTransport(QObject):  # type: ignore[misc]
         if not finished and self._process is process:
             self._stopping = False
             self._set_state(TransportState.ERROR)
-            self.processError.emit("Brain termination outcome unknown; process retained, reconnect refused")
+            self.processError.emit(
+                "Brain termination outcome unknown; process retained, reconnect refused"
+            )
             return False
 
         self._process = None
@@ -566,7 +580,9 @@ class ACPTransport(QObject):  # type: ignore[misc]
         """
         if self._reconnect_count >= self._max_reconnects:
             self._debug("Max reconnect attempts reached")
-            self.processError.emit("Max reconnect attempts (%d) exceeded" % self._max_reconnects)
+            self.processError.emit(
+                "Max reconnect attempts (%d) exceeded" % self._max_reconnects
+            )
             return
 
         self._reconnect_count += 1
@@ -650,8 +666,10 @@ class ACPTransport(QObject):  # type: ignore[misc]
         elif message.get("method") in ("session/update", "session.update"):
             session = message.get("params", {}).get("sessionId")
             for request_id, (_, method, request_session) in list(self._pending.items()):
-                if session is not None and session == request_session and method in (
-                    "session/prompt", "session.prompt"
+                if (
+                    session is not None
+                    and session == request_session
+                    and method in ("session/prompt", "session.prompt")
                 ):
                     self._pending[request_id] = (time.monotonic(), method, session)
 
@@ -683,8 +701,9 @@ class ACPTransport(QObject):  # type: ignore[misc]
             encoded = data.encode("utf-8")
             if "id" in message and "method" in message:
                 self._pending[message["id"]] = (
-                    time.monotonic(), message["method"],
-                    message.get("params", {}).get("sessionId")
+                    time.monotonic(),
+                    message["method"],
+                    message.get("params", {}).get("sessionId"),
                 )
 
             # E3.18: Handle large messages
@@ -694,7 +713,9 @@ class ACPTransport(QObject):  # type: ignore[misc]
             else:
                 self._process.write(encoded)
 
-            self._debug("Sent: %s" % (data[:100] + "..." if len(data) > 100 else data.strip()))
+            self._debug(
+                "Sent: %s" % (data[:100] + "..." if len(data) > 100 else data.strip())
+            )
             return True
 
         except (ValueError, TypeError) as e:
@@ -733,7 +754,9 @@ class ACPTransport(QObject):  # type: ignore[misc]
         except UnicodeDecodeError:
             self._stdout_failed = True
             self._set_state(TransportState.ERROR)
-            self.processError.emit("Invalid UTF-8 in ACP stdout; request outcome unknown")
+            self.processError.emit(
+                "Invalid UTF-8 in ACP stdout; request outcome unknown"
+            )
             return
 
         # E3.5 & E3.18: Add to buffer (handles large messages split across reads)
@@ -761,13 +784,16 @@ class ACPTransport(QObject):  # type: ignore[misc]
                 self._record_progress(message)
 
                 # E3.7: Emit signal
-                self._debug("Received: %s" % (line[:100] + "..." if len(line) > 100 else line))
+                self._debug(
+                    "Received: %s" % (line[:100] + "..." if len(line) > 100 else line)
+                )
                 self.messageReceived.emit(message)
 
             except ValueError:
                 # JSON decode error - log but don't crash
                 self._debug(
-                    "JSON parse error: %s" % (line[:50] + "..." if len(line) > 50 else line)
+                    "JSON parse error: %s"
+                    % (line[:50] + "..." if len(line) > 50 else line)
                 )
 
     # ========================================================================
@@ -809,7 +835,9 @@ class ACPTransport(QObject):  # type: ignore[misc]
                 if self._buffer.strip():
                     raise ValueError("Incomplete ACP frame")
             except (UnicodeDecodeError, ValueError):
-                self.processError.emit("Incomplete ACP stdout at EOF; request outcome unknown")
+                self.processError.emit(
+                    "Incomplete ACP stdout at EOF; request outcome unknown"
+                )
         stderr_tail = self._stderr_decoder.decode(b"", final=True)
         if stderr_tail:
             self.stderrReceived.emit(stderr_tail)

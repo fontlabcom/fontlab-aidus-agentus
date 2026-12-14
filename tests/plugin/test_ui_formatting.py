@@ -8,7 +8,10 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 def _escape_html(text):
     """Standalone copy of escape function for testing without Qt."""
     return (
-        text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+        text.replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace('"', "&quot;")
     )
 
 
@@ -114,11 +117,14 @@ class TestErrorHints:
         assert "→ Internal server" in _format_error_message("Error -32603")
 
     def test_process_error_hints(self):
-        assert "→ Core process failed to start - check Python path" in _format_error_message(
-            "FailedToStart"
+        assert (
+            "→ Core process failed to start - check Python path"
+            in _format_error_message("FailedToStart")
         )
         assert "→ Core process crashed - check logs" in _format_error_message("Crashed")
-        assert "→ Core process timeout - may need restart" in _format_error_message("Timedout")
+        assert "→ Core process timeout - may need restart" in _format_error_message(
+            "Timedout"
+        )
 
     def test_unknown_error_no_hint(self):
         result = _format_error_message("Random error message")
@@ -151,7 +157,10 @@ class TestRoleColors:
 
         hex_pattern = re.compile(r"^#[0-9A-Fa-f]{6}$")
         for role, color in self.ROLE_COLORS.items():
-            assert hex_pattern.match(color), "Invalid hex color for %s: %s" % (role, color)
+            assert hex_pattern.match(color), "Invalid hex color for %s: %s" % (
+                role,
+                color,
+            )
 
     def test_user_color_is_blue(self):
         assert self.ROLE_COLORS["user"].startswith("#2")

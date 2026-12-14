@@ -29,7 +29,9 @@ def test_resolve_paths_when_env_python_uses_installed_launcher(monkeypatch, tmp_
     monkeypatch.setenv("AIDUS_PYTHON", "~/brain/bin/python")
     python, boot, core = main._resolve_paths()
     assert python == os.path.expanduser("~/brain/bin/python")
-    assert boot == os.path.join(os.path.dirname(fontlab_aidus_agentus.__file__), "core_launcher.py")
+    assert boot == os.path.join(
+        os.path.dirname(fontlab_aidus_agentus.__file__), "core_launcher.py"
+    )
     assert core == os.path.dirname(fontlab_aidus_agentus.__file__)
 
 
@@ -42,12 +44,17 @@ def test_resolve_paths_when_config_names_python_and_legacy_core(monkeypatch, tmp
     )
     python, boot, core_dir = main._resolve_paths()
     assert python == "/opt/py" and core_dir == str(core)
-    assert boot == os.path.join(str(core), "boot.py"), "Without core_launcher.py fall back to boot.py"
+    assert boot == os.path.join(str(core), "boot.py"), (
+        "Without core_launcher.py fall back to boot.py"
+    )
 
 
 def test_resolve_paths_when_env_beats_config(monkeypatch):
     monkeypatch.setenv("AIDUS_PYTHON", "/env/python")
-    monkeypatch.setattr("fontlab_aidus_agentus.plugin.config.load_config", lambda: {"python_exe": "/cfg/python"})
+    monkeypatch.setattr(
+        "fontlab_aidus_agentus.plugin.config.load_config",
+        lambda: {"python_exe": "/cfg/python"},
+    )
     assert main._resolve_paths()[0] == "/env/python"
 
 
@@ -98,7 +105,11 @@ def fake_parts(monkeypatch, tmp_path):
 
         def __init__(self, **kwargs):
             super().__init__(**kwargs)
-            self.stderrReceived, self.processFinished, self.processError = Signal(), Signal(), Signal()
+            self.stderrReceived, self.processFinished, self.processError = (
+                Signal(),
+                Signal(),
+                Signal(),
+            )
 
         def start(self):
             self.calls.append("start")
@@ -158,7 +169,9 @@ def fake_parts(monkeypatch, tmp_path):
     return SimpleNamespace(**created, python=brain)
 
 
-def test_bootstrap_when_healthy_starts_transport_and_initializes(fake_parts, monkeypatch):
+def test_bootstrap_when_healthy_starts_transport_and_initializes(
+    fake_parts, monkeypatch
+):
     dock = main.bootstrap()
     client = dock.get_client()
     transport = client._transport
@@ -187,24 +200,37 @@ def test_bootstrap_when_initialize_fails_reports(fake_parts):
     assert dock.errors == ["Failed to initialize ACP client"]
 
 
-def test_bootstrap_when_first_run_incomplete_shows_message_and_does_not_start(fake_parts, monkeypatch):
-    monkeypatch.setattr("fontlab_aidus_agentus.plugin.config.get_first_run_message", lambda: "setup needed")
+def test_bootstrap_when_first_run_incomplete_shows_message_and_does_not_start(
+    fake_parts, monkeypatch
+):
+    monkeypatch.setattr(
+        "fontlab_aidus_agentus.plugin.config.get_first_run_message",
+        lambda: "setup needed",
+    )
     dock = main.bootstrap()
     assert dock.errors == ["setup needed"]
     assert dock.get_client()._transport.calls == []
 
 
-def test_bootstrap_when_api_keys_configured_passes_child_environment_only(fake_parts, monkeypatch, isolated_home):
+def test_bootstrap_when_api_keys_configured_passes_child_environment_only(
+    fake_parts, monkeypatch, isolated_home
+):
     key = isolated_home / "openai.txt"
     key.write_text(" synthetic \n")
     monkeypatch.setattr(
         "fontlab_aidus_agentus.plugin.config.load_config",
-        lambda: {"api_keys": {"openai": str(key), "mistralai": "env:SYNTH_M"}, "timeout_seconds": 7},
+        lambda: {
+            "api_keys": {"openai": str(key), "mistralai": "env:SYNTH_M"},
+            "timeout_seconds": 7,
+        },
     )
     monkeypatch.setenv("SYNTH_M", "m-value")
     dock = main.bootstrap()
     transport = dock.get_client()._transport
-    assert transport.kwargs["environment"] == {"OPENAI_API_KEY": "synthetic", "MISTRAL_API_KEY": "m-value"}
+    assert transport.kwargs["environment"] == {
+        "OPENAI_API_KEY": "synthetic",
+        "MISTRAL_API_KEY": "m-value",
+    }
     assert transport.kwargs["timeout_seconds"] == 7
     assert "OPENAI_API_KEY" not in os.environ
 
@@ -231,7 +257,9 @@ def _install_qtcore(monkeypatch):
 
 def test_run_when_in_fontlab_docks_widget_left(fake_parts, monkeypatch, capsys):
     added = []
-    window = SimpleNamespace(addDockWidget=lambda area, dock: added.append((area, dock)))
+    window = SimpleNamespace(
+        addDockWidget=lambda area, dock: added.append((area, dock))
+    )
     monkeypatch.setattr(main, "FL_AVAILABLE", True)
     monkeypatch.setattr(main, "fl", _fake_fontlab(window))
     _install_qtcore(monkeypatch)
@@ -245,7 +273,9 @@ def test_run_when_docking_fails_reports(fake_parts, monkeypatch, capsys):
         raise RuntimeError("no window")
 
     monkeypatch.setattr(main, "FL_AVAILABLE", True)
-    monkeypatch.setattr(main, "fl", _fake_fontlab(SimpleNamespace(addDockWidget=refuse)))
+    monkeypatch.setattr(
+        main, "fl", _fake_fontlab(SimpleNamespace(addDockWidget=refuse))
+    )
     _install_qtcore(monkeypatch)
     main.run()
     assert "Failed to register dock: no window" in capsys.readouterr().out
@@ -269,14 +299,18 @@ def test_shutdown_when_dock_open_stops_child_and_deletes_dock(fake_parts):
 
 
 def test_shutdown_when_dock_has_no_client_still_closes(monkeypatch):
-    dock = SimpleNamespace(get_client=lambda: None, close=lambda: None, deleteLater=lambda: None)
+    dock = SimpleNamespace(
+        get_client=lambda: None, close=lambda: None, deleteLater=lambda: None
+    )
     monkeypatch.setattr(main, "_dock", dock)
     main.shutdown()
     assert main.get_dock() is None
 
 
 @pytest.mark.filterwarnings("ignore:.*found in sys.modules:RuntimeWarning")
-def test_main_module_when_run_outside_fontlab_reports_bootstrap(monkeypatch, capsys, fake_parts):
+def test_main_module_when_run_outside_fontlab_reports_bootstrap(
+    monkeypatch, capsys, fake_parts
+):
     monkeypatch.setitem(sys.modules, "fontlab", None)
     runpy.run_module("fontlab_aidus_agentus.plugin.main", run_name="__main__")
     out = capsys.readouterr().out
@@ -288,14 +322,30 @@ def test_main_module_when_run_outside_fontlab_reports_bootstrap(monkeypatch, cap
 
 @pytest.mark.parametrize(
     "text,expected",
-    [("1.2.3", (1, 2, 3)), ("2", (2, 0, 0)), ("1.4", (1, 4, 0)), ("1.0.2-rc1", (1, 0, 2)),
-     ("", (0, 0, 0)), ("x.y", (0, 0, 0)), (None, (0, 0, 0))],
+    [
+        ("1.2.3", (1, 2, 3)),
+        ("2", (2, 0, 0)),
+        ("1.4", (1, 4, 0)),
+        ("1.0.2-rc1", (1, 0, 2)),
+        ("", (0, 0, 0)),
+        ("x.y", (0, 0, 0)),
+        (None, (0, 0, 0)),
+    ],
 )
 def test_parse_version_when_varied_input(text, expected):
     assert fontlab_aidus_agentus.plugin.parse_version(text) == expected
 
 
-@pytest.mark.parametrize("core,ok", [("1.0.2", True), ("1.9.0", True), ("2.0.0", False), ("0.9.0", False), ("garbage", False)])
+@pytest.mark.parametrize(
+    "core,ok",
+    [
+        ("1.0.2", True),
+        ("1.9.0", True),
+        ("2.0.0", False),
+        ("0.9.0", False),
+        ("garbage", False),
+    ],
+)
 def test_is_compatible_when_core_version_varies(core, ok):
     assert fontlab_aidus_agentus.plugin.is_compatible(core) is ok
 
@@ -310,9 +360,15 @@ def test_package_entrypoints_when_main_missing_raise_import_error(monkeypatch, n
 @pytest.mark.parametrize("name", ["bootstrap", "run", "shutdown"])
 def test_package_entrypoints_when_main_present_delegate(monkeypatch, name):
     calls = []
-    monkeypatch.setattr(fontlab_aidus_agentus.plugin, "_%s_fn" % name, lambda: calls.append(name) or "result")
+    monkeypatch.setattr(
+        fontlab_aidus_agentus.plugin,
+        "_%s_fn" % name,
+        lambda: calls.append(name) or "result",
+    )
     result = getattr(fontlab_aidus_agentus.plugin, name)()
-    assert calls == [name] and (result == "result" if name == "bootstrap" else result is None)
+    assert calls == [name] and (
+        result == "result" if name == "bootstrap" else result is None
+    )
 
 
 # --- fontlab_aidus_agentus facade --------------------------------------------
@@ -381,7 +437,9 @@ def test_core_launcher_when_executed_exits_with_boot_status(monkeypatch):
 
 def test_bootstrap_when_brain_logs_error_prints_it_to_output(fake_parts, capsys):
     transport = main.bootstrap().get_client()._transport
-    transport.stderrReceived.emit('{"level": "info", "event": "quiet"}\n{"level": "error", "event": "loud"}\n')
+    transport.stderrReceived.emit(
+        '{"level": "info", "event": "quiet"}\n{"level": "error", "event": "loud"}\n'
+    )
     out = capsys.readouterr().out
     assert "[Aidus brain]" in out and "loud" in out and "quiet" not in out
 
@@ -389,10 +447,16 @@ def test_bootstrap_when_brain_logs_error_prints_it_to_output(fake_parts, capsys)
 def test_bootstrap_when_brain_exits_nonzero_shows_bounded_tail_in_dock(fake_parts):
     dock = main.bootstrap()
     transport = dock.get_client()._transport
-    transport.stderrReceived.emit("".join("line %d\n" % i for i in range(30)) + "Fatal: " + "z" * 5000 + "\n")
+    transport.stderrReceived.emit(
+        "".join("line %d\n" % i for i in range(30)) + "Fatal: " + "z" * 5000 + "\n"
+    )
     transport.processFinished.emit(1)
     message = dock.errors[-1]
-    assert message.startswith("Brain exited with code 1") and "line 29" in message and "line 20" not in message
+    assert (
+        message.startswith("Brain exited with code 1")
+        and "line 29" in message
+        and "line 20" not in message
+    )
     assert len(message) < 2000, "The dock shows a bounded tail"
 
 
@@ -417,7 +481,9 @@ def test_bootstrap_when_transport_error_shows_recent_brain_lines(fake_parts):
 def test_shutdown_when_called_disconnects_brain_log_slots(fake_parts):
     transport = main.bootstrap().get_client()._transport
     main.shutdown()
-    assert transport.stderrReceived.slots == [] and transport.processFinished.slots == []
+    assert (
+        transport.stderrReceived.slots == [] and transport.processFinished.slots == []
+    )
     assert transport.processError.slots == []
 
 
@@ -429,7 +495,9 @@ def test_bootstrap_when_brain_dies_mid_line_shows_the_unterminated_text(fake_par
     assert "Fatal: missing dependency" in dock.errors[-1]
 
 
-def test_bootstrap_when_second_child_fails_silently_does_not_reuse_first_output(fake_parts):
+def test_bootstrap_when_second_child_fails_silently_does_not_reuse_first_output(
+    fake_parts,
+):
     dock = main.bootstrap()
     transport = dock.get_client()._transport
     transport.stderrReceived.emit("first child trouble\n")

@@ -7,8 +7,13 @@ from pathlib import Path
 from packaging.requirements import Requirement
 
 PINNED = (
-    "agentpool", "pydantic-ai-slim", "pydantic-graph", "openai",
-    "anthropic", "mistralai", "google-genai",
+    "agentpool",
+    "pydantic-ai-slim",
+    "pydantic-graph",
+    "openai",
+    "anthropic",
+    "mistralai",
+    "google-genai",
 )
 
 

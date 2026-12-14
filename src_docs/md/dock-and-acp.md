@@ -28,12 +28,12 @@ is configured. With a full `pip install`, the same commands are
 `fontlab-aidus-install install|check|uninstall`.
 
 1. Run **Open Configuration** to edit the host JSON file.
-2. Run **Enable FontLab MCP**, or enable **Preferences > Aidus > Allow external
+1. Run **Enable FontLab MCP**, or enable **Preferences > Aidus > Allow external
    MCP clients to control FontLab**. The script enables/notifies the running
    listener; it does not save the full preference set.
-3. Run **Start Aidus Agentus**. It queues startup on FontLab's Qt event loop, then
+1. Run **Start Aidus Agentus**. It queues startup on FontLab's Qt event loop, then
    returns promptly. The separate brain may take longer to connect.
-4. Wait for the dock to be ready. Ask: "List the open fonts without changing
+1. Wait for the dock to be ready. Ask: "List the open fonts without changing
    them." A streamed answer verifies a provider call; a tool result also checks
    the FontLab connection.
 
@@ -79,18 +79,18 @@ The dock is chat only: there is no model picker or settings panel yet (see
 Aidus is the coding agent for the FontLab Python ecosystem, not only for the
 native `fontlab` module. The maintained package guidance describes which layer to target, with import names and one-line usage. Private prompts are not published here:
 
-| Package | Aidus writes code for |
-| --- | --- |
-| fontlab-echopy (`echopy`) | The documented, typed `fontlab`, `fontgate`, `fontpr` and `PythonQt` shims that Aidus builds upon |
-| fontlab-fly (`fly`) | Short aliases (`fl`, `fg`, `tr`, `pr`, `qt`, `ap`, `qs`, `gp`, `fp`, `pens`) in scripts |
-| fontlab-fontlabapp (`fontlabapp`) | Dialogs, panels, drawing, reports and guarded edits; glyph-window painters |
-| pythonqtside | Qt5 widgets with PySide2-style names on host PythonQt |
-| fontlab-glyport (`fontlab_glyport`) | Running Glyphs.app scripts and plugins |
-| fontlab-fontport (`fontlab_fontport`) | FontParts and UFO interchange |
+| Package                                                     | Aidus writes code for                                                                                                          |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| fontlab-echopy (`echopy`)                                   | The documented, typed `fontlab`, `fontgate`, `fontpr` and `PythonQt` shims that Aidus builds upon                              |
+| fontlab-fly (`fly`)                                         | Short aliases (`fl`, `fg`, `tr`, `pr`, `qt`, `ap`, `qs`, `gp`, `fp`, `pens`) in scripts                                        |
+| fontlab-fontlabapp (`fontlabapp`)                           | Dialogs, panels, drawing, reports and guarded edits; glyph-window painters                                                     |
+| pythonqtside                                                | Qt5 widgets with PySide2-style names on host PythonQt                                                                          |
+| fontlab-glyport (`fontlab_glyport`)                         | Running Glyphs.app scripts and plugins                                                                                         |
+| fontlab-fontport (`fontlab_fontport`)                       | FontParts and UFO interchange                                                                                                  |
 | fontlab-python-plugmix (current core: `fontlabapp.plugins`) | Native Reporter APIs through `fly.ap.plugins`; overlays use `flCanvas.appendPythonPainter` (with an `EditorPainters` fallback) |
-| fontlab-python-pens (`fontlab_pens`) | Font drawing pens through `fly.pens` |
-| fontlab-python-scriptmix | Scripts-menu tools (a folder of scripts, not an importable package) |
-| fontlab-remopy (`fontlab_remopy`) | Driving FontLab from an external process; also the bridge Aidus itself uses |
+| fontlab-python-pens (`fontlab_pens`)                        | Font drawing pens through `fly.pens`                                                                                           |
+| fontlab-python-scriptmix                                    | Scripts-menu tools (a folder of scripts, not an importable package)                                                            |
+| fontlab-remopy (`fontlab_remopy`)                           | Driving FontLab from an external process; also the bridge Aidus itself uses                                                    |
 
 Generated FontLab scripts use `fontlab-fly >=1.3.0` and the needed providers
 in FontLab's scripting environment. Native APIs use `fly.fl`, dialogs use `fly.ap`,

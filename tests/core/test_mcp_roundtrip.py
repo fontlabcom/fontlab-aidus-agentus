@@ -18,7 +18,9 @@ FIXTURES = Path(__file__).parent / "fixtures"
 @pytest.fixture
 def mcp_bridge(tmp_path, monkeypatch):
     bridge = tmp_path / "FontLab fixture bridge"
-    bridge.write_text("#!" + sys.executable + "\n" + (FIXTURES / "mcp_server.py").read_text())
+    bridge.write_text(
+        "#!" + sys.executable + "\n" + (FIXTURES / "mcp_server.py").read_text()
+    )
     bridge.chmod(0o755)
     monkeypatch.setenv("AIDUS_FONTLAB_MCP_COMMAND", str(bridge))
     monkeypatch.setenv("AIDUS_MCP_TEST_LOG", str(tmp_path / "calls.txt"))
@@ -72,7 +74,10 @@ async def test_production_boot_when_no_mcp_handshakes_and_exits_on_eof():
                         reply = {
                             "jsonrpc": "2.0",
                             "id": response["id"],
-                            "error": {"code": -32601, "message": "Unsupported client request"},
+                            "error": {
+                                "code": -32601,
+                                "message": "Unsupported client request",
+                            },
                         }
                         process.stdin.write((json.dumps(reply) + "\n").encode())
                         continue
@@ -81,7 +86,9 @@ async def test_production_boot_when_no_mcp_handshakes_and_exits_on_eof():
                         break
         process.stdin.close()
         await asyncio.wait_for(process.wait(), timeout=5)
-        assert process.returncode == 0, "Core should exit successfully when the plugin pipe closes"
+        assert process.returncode == 0, (
+            "Core should exit successfully when the plugin pipe closes"
+        )
     finally:
         if process.returncode is None:
             process.terminate()
@@ -96,9 +103,9 @@ async def test_production_boot_when_no_mcp_handshakes_and_exits_on_eof():
 async def test_probe_when_real_stdio_server_discovers_schemas(mcp_bridge):
     tools = await fontlab_mcp.probe_tools(str(mcp_bridge))
     assert {tool.name for tool in tools} == {"list_fonts", "run_python"}
-    assert next(tool for tool in tools if tool.name == "run_python").inputSchema["required"] == [
-        "code"
-    ]
+    assert next(tool for tool in tools if tool.name == "run_python").inputSchema[
+        "required"
+    ] == ["code"]
 
 
 @pytest.mark.asyncio
@@ -163,7 +170,9 @@ async def test_roundtrip_when_backend_selected_executes_once_and_streams_result(
             for call in client.chatUpdate.emit.call_args_list
             if call.args[0] == "assistant"
         ]
-        assert "Roundtrip complete" in "".join(texts), client.chatUpdate.emit.call_args_list
+        assert "Roundtrip complete" in "".join(texts), (
+            client.chatUpdate.emit.call_args_list
+        )
         if backend == "mcp":
             executor.run.assert_not_called()
             assert Path(env["AIDUS_MCP_TEST_LOG"]).read_text() == "list_fonts called"
@@ -199,4 +208,6 @@ def test_server_config_when_relay_module_named_then_it_is_importable():
 
     module = fontlab_mcp.server_config("other", "/fontlab-mcp", [])["args"][1]
     assert module == "fontlab_remopy.mcp.relay"
-    assert importlib.util.find_spec(module) is not None, "Remopy >= 1.2.0 must provide the relay"
+    assert importlib.util.find_spec(module) is not None, (
+        "Remopy >= 1.2.0 must provide the relay"
+    )

@@ -206,7 +206,9 @@ class TestErrorHandling:
         client = AidusAgentusClient()
         client._state = ClientState.WAITING
         client._pending_requests[1] = "session.prompt"
-        client._handle_error_response({"id": 1, "error": {"code": 123, "message": "Test error"}})
+        client._handle_error_response(
+            {"id": 1, "error": {"code": 123, "message": "Test error"}}
+        )
         assert client.state() == ClientState.READY
 
 

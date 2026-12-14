@@ -18,7 +18,6 @@ Read [Configure Aidus Agentus](configure.md) for the short setup guide,
 [architecture](guides/architecture.md) for the process/tool boundaries, and
 [troubleshooting](guides/troubleshooting.md) when something fails.
 
-
 ## Guides
 
 Use [installation](installation.md), [configuration](configure.md), [dock and ACP](dock-and-acp.md) and [development and limits](development-and-limits.md).

@@ -35,7 +35,9 @@ async def test_shutdown_stdin_when_eof_then_event_set_and_end_of_stream(monkeypa
 
 
 @pytest.mark.asyncio
-async def test_protocol_stdout_when_send_then_bytes_go_to_given_pipe_not_stdout(monkeypatch, capfd):
+async def test_protocol_stdout_when_send_then_bytes_go_to_given_pipe_not_stdout(
+    monkeypatch, capfd
+):
     pipe = io.BytesIO()
     await acp_server.ProtocolStdoutStream(pipe).send(b'{"jsonrpc":"2.0"}\n')
     assert pipe.getvalue() == b'{"jsonrpc":"2.0"}\n'
@@ -43,7 +45,9 @@ async def test_protocol_stdout_when_send_then_bytes_go_to_given_pipe_not_stdout(
 
 
 @pytest.mark.asyncio
-async def test_serve_stdio_when_called_then_sdk_gets_bounded_transport_and_aidus_agent(monkeypatch):
+async def test_serve_stdio_when_called_then_sdk_gets_bounded_transport_and_aidus_agent(
+    monkeypatch,
+):
     captured = {}
 
     async def fake_serve(factory, *, transport, shutdown_event):
@@ -100,6 +104,11 @@ async def test_new_session_when_initialized_then_session_uses_default_agent_with
     response = await agent.new_session(NewSessionRequest(cwd="/work", mcp_servers=[]))
     assert response.session_id == "session-1"
     assert created == {
-        "agent": "DEFAULT", "cwd": "/work", "client": "CLIENT", "acp_agent": agent,
-        "mcp_servers": [], "client_capabilities": "CAPS", "client_info": "INFO",
+        "agent": "DEFAULT",
+        "cwd": "/work",
+        "client": "CLIENT",
+        "acp_agent": agent,
+        "mcp_servers": [],
+        "client_capabilities": "CAPS",
+        "client_info": "INFO",
     }

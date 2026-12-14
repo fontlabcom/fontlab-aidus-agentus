@@ -43,7 +43,6 @@ def _defer(action: Callable[[], None]) -> None:
     timer.start(0)
 
 
-
 def _print_help(*names: str) -> None:
     """Print readable authored help from a wheel or the canonical src-layout checkout."""
     package = Path(__file__).resolve().parent
@@ -90,7 +89,9 @@ def _enable_mcp() -> None:
     from fontlab_remopy import enable_mcp as enable
 
     enable()
-    print("[Aidus Agentus] FontLab MCP enabled. Reconnect Aidus Agentus to discover tools.")
+    print(
+        "[Aidus Agentus] FontLab MCP enabled. Reconnect Aidus Agentus to discover tools."
+    )
 
 
 def open_configuration() -> None:

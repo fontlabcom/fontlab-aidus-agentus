@@ -33,7 +33,9 @@ def guard_real_scripts_folder(monkeypatch, isolated_home):
 def test_menu_scripts_when_generated_match_repository_folder_byte_for_byte():
     generated = install.menu_scripts()
     repo = {p.name: p.read_text(encoding="utf-8") for p in REPO_MENU.glob("*.py")}
-    assert generated == repo, "One source of truth: installed scripts equal Scripts/Aidus Agentus/*.py"
+    assert generated == repo, (
+        "One source of truth: installed scripts equal Scripts/Aidus Agentus/*.py"
+    )
 
 
 def test_install_when_folder_empty_writes_scripts_and_marker(user_folder):
@@ -67,15 +69,22 @@ def test_install_when_run_twice_keeps_unknown_entries(user_folder):
     (target / "My Own Script.py").write_text("print('mine')\n")
     (target / "notes.txt").write_text("user note\n")
     install.install(user_folder)
-    assert (target / "My Own Script.py").read_text() == "print('mine')\n", "X5 P1: user scripts survive reinstall"
+    assert (target / "My Own Script.py").read_text() == "print('mine')\n", (
+        "X5 P1: user scripts survive reinstall"
+    )
     assert (target / "notes.txt").read_text() == "user note\n"
 
 
 def test_install_when_marker_records_each_written_file_hash(user_folder):
     target = install.install(user_folder)
     marker = _marker(target)
-    assert marker["format"] == install.MARKER_FORMAT and marker["package"] == "fontlab-aidus-agentus"
-    assert marker["files"] == {name: _sha(text) for name, text in install.menu_scripts().items()}
+    assert (
+        marker["format"] == install.MARKER_FORMAT
+        and marker["package"] == "fontlab-aidus-agentus"
+    )
+    assert marker["files"] == {
+        name: _sha(text) for name, text in install.menu_scripts().items()
+    }
 
 
 def test_install_when_owned_file_is_older_version_refreshes_it(user_folder):
@@ -86,12 +95,19 @@ def test_install_when_owned_file_is_older_version_refreshes_it(user_folder):
     marker["files"]["Start Aidus Agentus.py"] = _sha(old)
     (target / install.MARKER).write_text(json.dumps(marker))
     install.install(user_folder)
-    assert (target / "Start Aidus Agentus.py").read_text() == install.menu_scripts()["Start Aidus Agentus.py"]
+    assert (target / "Start Aidus Agentus.py").read_text() == install.menu_scripts()[
+        "Start Aidus Agentus.py"
+    ]
 
 
-def test_install_when_owned_file_dropped_from_release_removes_only_if_unmodified(user_folder):
+def test_install_when_owned_file_dropped_from_release_removes_only_if_unmodified(
+    user_folder,
+):
     target = install.install(user_folder)
-    for name, text in (("Retired.py", "print('retired')\n"), ("Edited Retired.py", "print('old')\n")):
+    for name, text in (
+        ("Retired.py", "print('retired')\n"),
+        ("Edited Retired.py", "print('old')\n"),
+    ):
         (target / name).write_text(text)
     marker = _marker(target)
     marker["files"]["Retired.py"] = _sha("print('retired')\n")
@@ -99,7 +115,9 @@ def test_install_when_owned_file_dropped_from_release_removes_only_if_unmodified
     (target / install.MARKER).write_text(json.dumps(marker))
     install.install(user_folder)
     assert not (target / "Retired.py").exists()
-    assert (target / "Edited Retired.py").read_text() == "print('old')\n", "A modified file is kept"
+    assert (target / "Edited Retired.py").read_text() == "print('old')\n", (
+        "A modified file is kept"
+    )
     assert "Edited Retired.py" not in _marker(target)["files"]
 
 
@@ -132,7 +150,9 @@ def test_install_when_unowned_file_already_identical_is_adopted(user_folder):
     assert "Open Configuration.py" in _marker(target)["files"]
 
 
-def test_install_when_script_is_symlink_refuses_and_never_writes_through_it(user_folder, tmp_path):
+def test_install_when_script_is_symlink_refuses_and_never_writes_through_it(
+    user_folder, tmp_path
+):
     target = install.install(user_folder)
     outside = tmp_path / "outside.py"
     outside.write_text("precious\n")
@@ -148,18 +168,28 @@ def test_install_when_owned_script_deleted_by_user_recreates_it(user_folder):
     target = install.install(user_folder)
     (target / "Enable FontLab MCP.py").unlink()
     install.install(user_folder)
-    assert (target / "Enable FontLab MCP.py").read_text() == install.menu_scripts()["Enable FontLab MCP.py"]
+    assert (target / "Enable FontLab MCP.py").read_text() == install.menu_scripts()[
+        "Enable FontLab MCP.py"
+    ]
 
 
 @pytest.mark.parametrize(
     "marker_text",
-    ["", "not json", "[]", '{"package": "fontlab-aidus-agentus"}',
-     '{"format": 99, "package": "fontlab-aidus-agentus", "version": "1", "files": {}}',
-     '{"format": 1, "package": "other", "version": "1", "files": {}}',
-     '{"format": 1, "package": "fontlab-aidus-agentus", "version": "1", "files": {"x.py": "zz"}}',
-     '{"format": 1, "package": "fontlab-aidus-agentus", "version": "1", "files": {"../escape.py": "%s"}}' % ("0" * 64)],
+    [
+        "",
+        "not json",
+        "[]",
+        '{"package": "fontlab-aidus-agentus"}',
+        '{"format": 99, "package": "fontlab-aidus-agentus", "version": "1", "files": {}}',
+        '{"format": 1, "package": "other", "version": "1", "files": {}}',
+        '{"format": 1, "package": "fontlab-aidus-agentus", "version": "1", "files": {"x.py": "zz"}}',
+        '{"format": 1, "package": "fontlab-aidus-agentus", "version": "1", "files": {"../escape.py": "%s"}}'
+        % ("0" * 64),
+    ],
 )
-def test_menu_state_when_marker_invalid_is_foreign_and_install_refuses(user_folder, marker_text):
+def test_menu_state_when_marker_invalid_is_foreign_and_install_refuses(
+    user_folder, marker_text
+):
     target = user_folder / "Scripts" / "Aidus Agentus"
     target.mkdir()
     (target / install.MARKER).write_text(marker_text)
@@ -210,19 +240,30 @@ def test_uninstall_when_user_files_present_keeps_them_and_the_folder(user_folder
     (target / "My Own Script.py").write_text("print('mine')\n")
     (target / "Start Aidus Agentus.py").write_text("edited by user\n")
     report = install.uninstall(user_folder)
-    assert sorted(p.name for p in target.iterdir()) == ["My Own Script.py", "Start Aidus Agentus.py"]
-    assert report["kept"] == ["Start Aidus Agentus.py"] and report["folder_removed"] is False
+    assert sorted(p.name for p in target.iterdir()) == [
+        "My Own Script.py",
+        "Start Aidus Agentus.py",
+    ]
+    assert (
+        report["kept"] == ["Start Aidus Agentus.py"]
+        and report["folder_removed"] is False
+    )
     assert not (target / install.MARKER).exists()
 
 
-def test_uninstall_when_owned_name_is_now_symlink_keeps_link_and_target(user_folder, tmp_path):
+def test_uninstall_when_owned_name_is_now_symlink_keeps_link_and_target(
+    user_folder, tmp_path
+):
     target = install.install(user_folder)
     outside = tmp_path / "outside.py"
     outside.write_text("precious\n")
     (target / "Start Aidus Agentus.py").unlink()
     (target / "Start Aidus Agentus.py").symlink_to(outside)
     report = install.uninstall(user_folder)
-    assert "Start Aidus Agentus.py" in report["kept"] and outside.read_text() == "precious\n"
+    assert (
+        "Start Aidus Agentus.py" in report["kept"]
+        and outside.read_text() == "precious\n"
+    )
 
 
 def test_uninstall_when_missing_returns_none(user_folder):
@@ -255,9 +296,14 @@ def test_menu_path_when_unicode_and_spaces_in_folder_round_trips(tmp_path):
     assert install.check(folder)["menu_state"] == "copy"
 
 
-def test_default_user_folder_when_macos_is_application_support(monkeypatch, isolated_home):
+def test_default_user_folder_when_macos_is_application_support(
+    monkeypatch, isolated_home
+):
     monkeypatch.setattr(install.platform, "system", lambda: "Darwin")
-    assert install.default_user_folder() == isolated_home / "Library/Application Support/FontLab/FontLab 9"
+    assert (
+        install.default_user_folder()
+        == isolated_home / "Library/Application Support/FontLab/FontLab 9"
+    )
 
 
 def test_default_user_folder_when_windows_uses_appdata(monkeypatch, tmp_path):
@@ -291,7 +337,9 @@ def _executable(path: Path) -> Path:
     return path
 
 
-def test_check_when_installed_and_python_configured_is_ready(user_folder, tmp_path, monkeypatch):
+def test_check_when_installed_and_python_configured_is_ready(
+    user_folder, tmp_path, monkeypatch
+):
     install.install(user_folder)
     monkeypatch.setenv("AIDUS_PYTHON", str(_executable(tmp_path / "python")))
     report = install.check(user_folder)
@@ -306,7 +354,9 @@ def test_check_when_nothing_configured_reports_missing_python(user_folder, monke
     assert report["python_exe"] is None and "AIDUS_PYTHON" in report["python_error"]
 
 
-def test_check_when_python_path_is_not_executable_reports_it(user_folder, tmp_path, monkeypatch):
+def test_check_when_python_path_is_not_executable_reports_it(
+    user_folder, tmp_path, monkeypatch
+):
     install.install(user_folder)
     missing = tmp_path / "no-such-python"
     monkeypatch.setenv("AIDUS_PYTHON", str(missing))
@@ -324,12 +374,16 @@ def test_check_when_copy_is_outdated_is_not_current(user_folder, tmp_path, monke
 
 
 def test_check_when_linked_to_repository_folder_is_current(user_folder):
-    (user_folder / "Scripts" / "Aidus Agentus").symlink_to(REPO_MENU, target_is_directory=True)
+    (user_folder / "Scripts" / "Aidus Agentus").symlink_to(
+        REPO_MENU, target_is_directory=True
+    )
     report = install.check(user_folder)
     assert report["menu_state"] == "link" and report["menu_current"] is True
 
 
-def test_check_when_python_from_config_file(user_folder, tmp_path, monkeypatch, isolated_home):
+def test_check_when_python_from_config_file(
+    user_folder, tmp_path, monkeypatch, isolated_home
+):
     python = _executable(tmp_path / "brain-python")
     config = isolated_home / ".config" / "aidus_agentus" / "config.json"
     config.parent.mkdir(parents=True)
@@ -337,7 +391,9 @@ def test_check_when_python_from_config_file(user_folder, tmp_path, monkeypatch, 
     assert install.check(user_folder)["python_exe"] == str(python)
 
 
-def test_main_when_install_check_uninstall_round_trip(user_folder, tmp_path, monkeypatch, capsys):
+def test_main_when_install_check_uninstall_round_trip(
+    user_folder, tmp_path, monkeypatch, capsys
+):
     monkeypatch.setenv("AIDUS_PYTHON", str(_executable(tmp_path / "python")))
     assert install.main(["install", "--user-folder", str(user_folder)]) == 0
     assert install.main(["check", "--user-folder", str(user_folder)]) == 0
@@ -369,14 +425,27 @@ def test_main_when_bad_action_exits_with_usage():
 def test_module_when_run_as_script_reports_check(user_folder, tmp_path):
     env = {**os.environ, "PYTHONPATH": str(ROOT / "src")}
     result = subprocess.run(
-        [sys.executable, "-m", "fontlab_aidus_agentus.install", "check", "--user-folder", str(user_folder)],
-        capture_output=True, text=True, env=env, timeout=30, cwd=tmp_path,
+        [
+            sys.executable,
+            "-m",
+            "fontlab_aidus_agentus.install",
+            "check",
+            "--user-folder",
+            str(user_folder),
+        ],
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=30,
+        cwd=tmp_path,
     )
     assert result.returncode == 1, result.stderr
     assert json.loads(result.stdout)["menu_state"] == "missing"
 
 
-def test_check_when_owned_script_replaced_by_symlink_is_not_current(user_folder, tmp_path):
+def test_check_when_owned_script_replaced_by_symlink_is_not_current(
+    user_folder, tmp_path
+):
     target = install.install(user_folder)
     copy = tmp_path / "same.py"
     copy.write_text(install.menu_scripts()["Start Aidus Agentus.py"])
@@ -413,36 +482,53 @@ def _after_plan(monkeypatch, action):
     monkeypatch.setattr(install, "_plan", planned)
 
 
-def test_install_when_foreign_file_appears_after_planning_refuses_and_keeps_it(user_folder, monkeypatch):
+def test_install_when_foreign_file_appears_after_planning_refuses_and_keeps_it(
+    user_folder, monkeypatch
+):
     target = install.install(user_folder)
     (target / "Enable FontLab MCP.py").unlink()
-    _after_plan(monkeypatch, lambda: (target / "Enable FontLab MCP.py").write_text("foreign\n"))
-    with pytest.raises(install.InstallError, match="changed since planning.*Enable FontLab MCP.py"):
+    _after_plan(
+        monkeypatch, lambda: (target / "Enable FontLab MCP.py").write_text("foreign\n")
+    )
+    with pytest.raises(
+        install.InstallError, match="changed since planning.*Enable FontLab MCP.py"
+    ):
         install.install(user_folder)
     assert (target / "Enable FontLab MCP.py").read_text() == "foreign\n"
 
 
-def test_install_when_owned_file_edited_after_planning_refuses_and_keeps_edit(user_folder, monkeypatch):
+def test_install_when_owned_file_edited_after_planning_refuses_and_keeps_edit(
+    user_folder, monkeypatch
+):
     target = install.install(user_folder)
     old = "print('previous release')\n"
     (target / "Start Aidus Agentus.py").write_text(old)
     marker = json.loads((target / install.MARKER).read_text())
     marker["files"]["Start Aidus Agentus.py"] = _sha(old)
     (target / install.MARKER).write_text(json.dumps(marker))
-    _after_plan(monkeypatch, lambda: (target / "Start Aidus Agentus.py").write_text("edited meanwhile\n"))
-    with pytest.raises(install.InstallError, match="changed since planning.*Start Aidus Agentus.py"):
+    _after_plan(
+        monkeypatch,
+        lambda: (target / "Start Aidus Agentus.py").write_text("edited meanwhile\n"),
+    )
+    with pytest.raises(
+        install.InstallError, match="changed since planning.*Start Aidus Agentus.py"
+    ):
         install.install(user_folder)
     assert (target / "Start Aidus Agentus.py").read_text() == "edited meanwhile\n"
 
 
-def test_install_when_removal_target_edited_after_planning_keeps_it(user_folder, monkeypatch):
+def test_install_when_removal_target_edited_after_planning_keeps_it(
+    user_folder, monkeypatch
+):
     target = install.install(user_folder)
     (target / "Retired.py").write_text("print('retired')\n")
     marker = json.loads((target / install.MARKER).read_text())
     marker["files"]["Retired.py"] = _sha("print('retired')\n")
     (target / install.MARKER).write_text(json.dumps(marker))
     _after_plan(monkeypatch, lambda: (target / "Retired.py").write_text("now mine\n"))
-    with pytest.raises(install.InstallError, match="changed since planning.*Retired.py"):
+    with pytest.raises(
+        install.InstallError, match="changed since planning.*Retired.py"
+    ):
         install.install(user_folder)
     assert (target / "Retired.py").read_text() == "now mine\n"
 
@@ -461,7 +547,9 @@ def test_install_when_interrupted_first_time_next_run_resumes(user_folder, monke
     with pytest.raises(OSError):
         install.install(user_folder)
     target = user_folder / "Scripts" / "Aidus Agentus"
-    assert install.menu_state(target) == "copy", "A provisional manifest keeps the folder ours"
+    assert install.menu_state(target) == "copy", (
+        "A provisional manifest keeps the folder ours"
+    )
     monkeypatch.setattr(install, "_create", real)
     install.install(user_folder)
     assert {p.name for p in target.iterdir()} == {*install.ACTIONS, install.MARKER}
@@ -480,7 +568,10 @@ def test_install_when_interrupted_upgrade_next_run_resumes(user_folder, monkeypa
 
     def failing(path, data):
         writes.append(path.name)
-        if path.name.endswith(".py") and len([s for s in writes if s.endswith(".py")]) == 2:
+        if (
+            path.name.endswith(".py")
+            and len([s for s in writes if s.endswith(".py")]) == 2
+        ):
             raise OSError("interrupted")
         return real(path, data)
 
@@ -492,7 +583,9 @@ def test_install_when_interrupted_upgrade_next_run_resumes(user_folder, monkeypa
     assert all((target / n).read_text() == t for n, t in install.menu_scripts().items())
 
 
-def test_uninstall_when_install_was_interrupted_still_removes_owned_files(user_folder, monkeypatch):
+def test_uninstall_when_install_was_interrupted_still_removes_owned_files(
+    user_folder, monkeypatch
+):
     real = install._create
 
     def failing(path, data):
@@ -519,13 +612,17 @@ def _older_release(target):
     (target / install.MARKER).write_text(json.dumps(marker))
 
 
-def test_install_when_owned_file_edited_while_temp_is_written_keeps_the_edit(user_folder, monkeypatch):
+def test_install_when_owned_file_edited_while_temp_is_written_keeps_the_edit(
+    user_folder, monkeypatch
+):
     target = install.install(user_folder)
     _older_release(target)
     real, edited = install._temporary, []
 
     def racing(folder, data):
-        if not edited and data.startswith(b"# this_file: Scripts/Aidus Agentus/Enable"):  # the script's own temp
+        if not edited and data.startswith(
+            b"# this_file: Scripts/Aidus Agentus/Enable"
+        ):  # the script's own temp
             (target / "Enable FontLab MCP.py").write_text("edited in the window\n")
             edited.append(True)
         return real(folder, data)
@@ -543,7 +640,9 @@ def test_install_when_quarantined_copy_differs_restores_it(user_folder, monkeypa
 
     def edited_in_place(data):
         # The planned hash matched; the bytes taken aside no longer do (in-place edit).
-        if data == b"print('previous release')\n" and any(p.name.endswith(".aidus-old") for p in target.iterdir()):
+        if data == b"print('previous release')\n" and any(
+            p.name.endswith(".aidus-old") for p in target.iterdir()
+        ):
             return "0" * 64
         return real(data)
 
@@ -551,11 +650,15 @@ def test_install_when_quarantined_copy_differs_restores_it(user_folder, monkeypa
     with pytest.raises(install.InstallError, match="changed since planning"):
         install.install(user_folder)
     monkeypatch.setattr(install, "_digest", real)
-    assert (target / "Enable FontLab MCP.py").read_text() == "print('previous release')\n"
+    assert (
+        target / "Enable FontLab MCP.py"
+    ).read_text() == "print('previous release')\n"
     assert not [p for p in target.iterdir() if p.name.endswith(".aidus-old")]
 
 
-def test_uninstall_when_file_edited_right_before_removal_keeps_the_edit(user_folder, monkeypatch):
+def test_uninstall_when_file_edited_right_before_removal_keeps_the_edit(
+    user_folder, monkeypatch
+):
     target = install.install(user_folder)
     real = install._digest
     started = []
@@ -568,15 +671,21 @@ def test_uninstall_when_file_edited_right_before_removal_keeps_the_edit(user_fol
 
     monkeypatch.setattr(install, "_digest", racing)
     install.uninstall(user_folder)
-    assert (target / "Enable FontLab MCP.py").read_text() == "written during uninstall\n"
+    assert (
+        target / "Enable FontLab MCP.py"
+    ).read_text() == "written during uninstall\n"
 
 
-def test_uninstall_when_quarantined_copy_differs_puts_it_back_and_reports(user_folder, monkeypatch):
+def test_uninstall_when_quarantined_copy_differs_puts_it_back_and_reports(
+    user_folder, monkeypatch
+):
     target = install.install(user_folder)
     real = install._digest
 
     def changed(data):
-        if any(p.name.endswith(".aidus-old") for p in target.iterdir()) and data.startswith(b"# this_file: Scripts/Aidus Agentus/Start"):
+        if any(
+            p.name.endswith(".aidus-old") for p in target.iterdir()
+        ) and data.startswith(b"# this_file: Scripts/Aidus Agentus/Start"):
             return "1" * 64
         return real(data)
 
@@ -587,7 +696,9 @@ def test_uninstall_when_quarantined_copy_differs_puts_it_back_and_reports(user_f
     assert not [p for p in target.iterdir() if p.name.endswith(".aidus-old")]
 
 
-def test_install_when_first_temp_file_is_denied_leaves_nothing_and_retry_works(user_folder, monkeypatch):
+def test_install_when_first_temp_file_is_denied_leaves_nothing_and_retry_works(
+    user_folder, monkeypatch
+):
     real = install.tempfile.mkstemp
 
     def denied(*args, **kwargs):
@@ -598,13 +709,17 @@ def test_install_when_first_temp_file_is_denied_leaves_nothing_and_retry_works(u
         install.install(user_folder)
     target = user_folder / "Scripts" / "Aidus Agentus"
     assert not target.exists(), "No unmarked folder is left behind"
-    assert not [p for p in (user_folder / "Scripts").iterdir()], "Nothing is left behind"
+    assert not [p for p in (user_folder / "Scripts").iterdir()], (
+        "Nothing is left behind"
+    )
     monkeypatch.setattr(install.tempfile, "mkstemp", real)
     install.install(user_folder)
     assert install.menu_state(target) == "copy"
 
 
-def test_install_when_interrupted_twice_keeps_ownership_of_every_written_script(user_folder, monkeypatch):
+def test_install_when_interrupted_twice_keeps_ownership_of_every_written_script(
+    user_folder, monkeypatch
+):
     target = install.install(user_folder)
     _older_release(target)
     real = install._create
@@ -623,7 +738,9 @@ def test_install_when_interrupted_twice_keeps_ownership_of_every_written_script(
             install.install(user_folder)
     monkeypatch.setattr(install, "_create", real)
     owned = install._owned(install.read_marker(target))
-    assert set(install.ACTIONS) <= set(owned), "Adopted scripts stay in the ownership tables"
+    assert set(install.ACTIONS) <= set(owned), (
+        "Adopted scripts stay in the ownership tables"
+    )
     report = install.uninstall(user_folder)
     assert report["kept"] == [] and report["folder_removed"] is True
 
@@ -631,16 +748,22 @@ def test_install_when_interrupted_twice_keeps_ownership_of_every_written_script(
 # --- release review X5-4: the manifest follows the same lossless protocol --
 
 
-def test_install_when_manifest_replaced_after_planning_keeps_the_foreign_file(user_folder, monkeypatch):
+def test_install_when_manifest_replaced_after_planning_keeps_the_foreign_file(
+    user_folder, monkeypatch
+):
     target = install.install(user_folder)
     foreign = b'{"someone": "else"}\n'
     _after_plan(monkeypatch, lambda: (target / install.MARKER).write_bytes(foreign))
-    with pytest.raises(install.InstallError, match="changed since planning.*" + install.MARKER):
+    with pytest.raises(
+        install.InstallError, match="changed since planning.*" + install.MARKER
+    ):
         install.install(user_folder)
     assert (target / install.MARKER).read_bytes() == foreign
 
 
-def test_install_when_manifest_replaced_before_final_write_keeps_the_foreign_file(user_folder, monkeypatch):
+def test_install_when_manifest_replaced_before_final_write_keeps_the_foreign_file(
+    user_folder, monkeypatch
+):
     target = install.install(user_folder)
     _older_release(target)
     foreign = b'{"someone": "else"}\n'
@@ -659,7 +782,9 @@ def test_install_when_manifest_replaced_before_final_write_keeps_the_foreign_fil
     assert (target / install.MARKER).read_bytes() == foreign
 
 
-def test_uninstall_when_manifest_replaced_meanwhile_keeps_the_foreign_file(user_folder, monkeypatch):
+def test_uninstall_when_manifest_replaced_meanwhile_keeps_the_foreign_file(
+    user_folder, monkeypatch
+):
     target = install.install(user_folder)
     foreign = b'{"someone": "else"}\n'
     real = install._owned
@@ -670,15 +795,21 @@ def test_uninstall_when_manifest_replaced_meanwhile_keeps_the_foreign_file(user_
         return owned
 
     monkeypatch.setattr(install, "_owned", racing)
-    with pytest.raises(install.InstallError, match="changed since planning.*" + install.MARKER):
+    with pytest.raises(
+        install.InstallError, match="changed since planning.*" + install.MARKER
+    ):
         install.uninstall(user_folder)
     assert (target / install.MARKER).read_bytes() == foreign
 
 
 def test_menu_state_when_only_an_aside_manifest_remains_recovers_it(user_folder):
     target = install.install(user_folder)
-    (target / install.MARKER).rename(target / (".%s.%s.aidus-old" % (install.MARKER, "0" * 32)))
-    assert install.menu_state(target) == "copy", "A crash between moving the manifest aside and relinking"
+    (target / install.MARKER).rename(
+        target / (".%s.%s.aidus-old" % (install.MARKER, "0" * 32))
+    )
+    assert install.menu_state(target) == "copy", (
+        "A crash between moving the manifest aside and relinking"
+    )
     install.install(user_folder)
     assert (target / install.MARKER).is_file()
     assert not [p.name for p in target.iterdir() if p.name.endswith(".aidus-old")]
@@ -688,7 +819,10 @@ def test_uninstall_when_folder_is_empty_and_unmarked_removes_it(user_folder):
     target = user_folder / "Scripts" / "Aidus Agentus"
     target.mkdir()
     report = install.uninstall(user_folder)
-    assert report == {"removed": [], "kept": [], "folder_removed": True} and not target.exists()
+    assert (
+        report == {"removed": [], "kept": [], "folder_removed": True}
+        and not target.exists()
+    )
 
 
 def test_install_when_folder_is_empty_and_unmarked_takes_it_over(user_folder):
@@ -704,21 +838,28 @@ def _foreign_marker_when_hashing_aside(monkeypatch, target, foreign):
 
     def current(path):
         result = real_current(path)
-        if path.name.startswith("." + install.MARKER) and not (target / install.MARKER).exists():
+        if (
+            path.name.startswith("." + install.MARKER)
+            and not (target / install.MARKER).exists()
+        ):
             (target / install.MARKER).write_bytes(foreign)
         return result
 
     def temporary(folder, data):
         name = real_temp(folder, data)
         if data.startswith(b'{\n  "files"') and (target / install.MARKER).exists():
-            (target / install.MARKER).write_bytes(foreign)  # old code: between verify and swap
+            (target / install.MARKER).write_bytes(
+                foreign
+            )  # old code: between verify and swap
         return name
 
     monkeypatch.setattr(install, "_current", current)
     monkeypatch.setattr(install, "_temporary", temporary)
 
 
-def test_install_when_manifest_replaced_inside_the_write_window_keeps_it(user_folder, monkeypatch):
+def test_install_when_manifest_replaced_inside_the_write_window_keeps_it(
+    user_folder, monkeypatch
+):
     target = install.install(user_folder)
     foreign = b'{"someone": "else"}\n'
     _foreign_marker_when_hashing_aside(monkeypatch, target, foreign)
@@ -727,14 +868,19 @@ def test_install_when_manifest_replaced_inside_the_write_window_keeps_it(user_fo
     assert (target / install.MARKER).read_bytes() == foreign
 
 
-def test_uninstall_when_manifest_replaced_inside_the_removal_window_keeps_it(user_folder, monkeypatch):
+def test_uninstall_when_manifest_replaced_inside_the_removal_window_keeps_it(
+    user_folder, monkeypatch
+):
     target = install.install(user_folder)
     foreign = b'{"someone": "else"}\n'
     real_current = install._current
 
     def current(path):
         result = real_current(path)
-        if path.name.startswith("." + install.MARKER) and not (target / install.MARKER).exists():
+        if (
+            path.name.startswith("." + install.MARKER)
+            and not (target / install.MARKER).exists()
+        ):
             (target / install.MARKER).write_bytes(foreign)
         return result
 
@@ -746,7 +892,9 @@ def test_uninstall_when_manifest_replaced_inside_the_removal_window_keeps_it(use
 # --- release review X5-5: no rename may clobber a path that can reappear ----
 
 
-def test_install_when_recovered_aside_manifest_name_is_recreated_keeps_user_bytes(user_folder, monkeypatch):
+def test_install_when_recovered_aside_manifest_name_is_recreated_keeps_user_bytes(
+    user_folder, monkeypatch
+):
     """Reviewer repro: crash-left aside manifest, resume, user recreates that name, publish fails."""
     target = install.install(user_folder)
     source = target / (".%s.%s.aidus-old" % (install.MARKER, "0" * 32))
@@ -770,11 +918,17 @@ def test_install_when_recovered_aside_manifest_name_is_recreated_keeps_user_byte
     with pytest.raises(PermissionError):
         install.install(user_folder)
     assert source.read_bytes() == user_bytes
-    copies = [p for p in target.iterdir() if p.name.endswith(".aidus-old") and p != source]
-    assert len(copies) == 1 and install._parse_marker_file(copies[0]) is not None, "Our manifest is kept aside"
+    copies = [
+        p for p in target.iterdir() if p.name.endswith(".aidus-old") and p != source
+    ]
+    assert len(copies) == 1 and install._parse_marker_file(copies[0]) is not None, (
+        "Our manifest is kept aside"
+    )
 
 
-def test_install_when_folder_appears_before_creation_refuses_and_keeps_it(user_folder, monkeypatch):
+def test_install_when_folder_appears_before_creation_refuses_and_keeps_it(
+    user_folder, monkeypatch
+):
     real = install._make_folder
 
     def racing(target):
@@ -785,7 +939,9 @@ def test_install_when_folder_appears_before_creation_refuses_and_keeps_it(user_f
     monkeypatch.setattr(install, "_make_folder", racing)
     with pytest.raises(install.InstallError):
         install.install(user_folder)
-    assert (user_folder / "Scripts" / "Aidus Agentus" / "theirs.txt").read_text() == "x\n"
+    assert (
+        user_folder / "Scripts" / "Aidus Agentus" / "theirs.txt"
+    ).read_text() == "x\n"
 
 
 def test_installer_source_when_scanned_has_no_clobbering_rename():
@@ -800,4 +956,6 @@ def test_installer_source_when_scanned_has_no_clobbering_rename():
             if name in ("rename", "replace", "renames"):
                 found.append((function.name, name))
     assert found == [("_take", "rename")], (
-        "Only _take may rename (onto a new uuid name); everything else must not clobber: %r" % found)
+        "Only _take may rename (onto a new uuid name); everything else must not clobber: %r"
+        % found
+    )

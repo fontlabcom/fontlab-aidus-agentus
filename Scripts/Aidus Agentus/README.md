@@ -1,6 +1,7 @@
 ---
 this_file: Scripts/Aidus Agentus/README.md
 ---
+
 # Aidus Agentus scripts for FontLab 9
 
 These are the only scripts to expose in FontLab's Scripts menu. The orchestrator
@@ -9,11 +10,11 @@ They import the installed package, so copying this folder alone is insufficient.
 Install the **current checkout's host package** first (the v0.2.0 release predates
 these entry points). See [installation](../README.md) and [configuration](../CONFIGURE.md).
 
-| Script | What happens |
-| --- | --- |
-| Start Aidus Agentus.py | Opens the chat dock, or shows the existing dock. |
-| Enable FontLab MCP.py | Enables the native MCP listener through installed `fontlab-remopy`. Reconnect the dock afterward. |
-| Open Configuration.py | Opens the loaded JSON file in your default application, or the first existing file for repair. If none exists, creates a minimal `~/.config/aidus_agentus/config.json` (or `AIDUS_CONFIG`). Existing files are preserved. |
+| Script                 | What happens                                                                                                                                                                                                              |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Start Aidus Agentus.py | Opens the chat dock, or shows the existing dock.                                                                                                                                                                          |
+| Enable FontLab MCP.py  | Enables the native MCP listener through installed `fontlab-remopy`. Reconnect the dock afterward.                                                                                                                         |
+| Open Configuration.py  | Opens the loaded JSON file in your default application, or the first existing file for repair. If none exists, creates a minimal `~/.config/aidus_agentus/config.json` (or `AIDUS_CONFIG`). Existing files are preserved. |
 
 Run these **inside FontLab 9**, not in a terminal. Enablement needs Remopy on
 FontLab's Python path as well as in the external brain environment. The helper

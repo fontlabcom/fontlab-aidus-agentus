@@ -28,7 +28,9 @@ from fontlab_aidus_agentus.plugin.executor import FontLabExecutor  # noqa: E402
 from fontlab_aidus_agentus.plugin.transport import ACPTransport, TransportState  # noqa: E402
 
 
-def _make_notification(method: str, params: Dict[str, Any] | None = None) -> Dict[str, Any]:
+def _make_notification(
+    method: str, params: Dict[str, Any] | None = None
+) -> Dict[str, Any]:
     notification: Dict[str, Any] = {"jsonrpc": "2.0", "method": method}
     if params is not None:
         notification["params"] = params
@@ -261,7 +263,9 @@ class TestLargePayload:
     def test_large_payload_in_buffer(self) -> None:
         transport = ACPTransport()
         large_text = "B" * 100_000
-        msg = json.dumps({"jsonrpc": "2.0", "method": "test", "params": {"data": large_text}})
+        msg = json.dumps(
+            {"jsonrpc": "2.0", "method": "test", "params": {"data": large_text}}
+        )
         transport._buffer = msg + "\n"
         transport._process_buffer()
         assert transport._buffer == ""
@@ -270,7 +274,9 @@ class TestLargePayload:
         transport = ACPTransport()
         messages = []
         for i in range(100):
-            messages.append(json.dumps({"jsonrpc": "2.0", "method": "test", "params": {"i": i}}))
+            messages.append(
+                json.dumps({"jsonrpc": "2.0", "method": "test", "params": {"i": i}})
+            )
         transport._buffer = "\n".join(messages) + "\n"
         transport._process_buffer()
         assert transport._buffer == ""
@@ -383,7 +389,9 @@ class TestInputSanitization:
     def test_unicode_in_tool_args(self) -> None:
         """Unicode in tool arguments should be handled."""
         executor = FontLabExecutor()
-        result = executor.run("run_fontlab_script", {"script": "# Unicode: 你好世界 🌍"})
+        result = executor.run(
+            "run_fontlab_script", {"script": "# Unicode: 你好世界 🌍"}
+        )
         assert isinstance(result, dict)
 
     def test_empty_string_params(self) -> None:

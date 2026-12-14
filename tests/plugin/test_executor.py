@@ -35,7 +35,9 @@ class TestToolRegistry:
 
     def test_get_info(self) -> None:
         registry = ToolRegistry()
-        registry.register("test", lambda: None, required_params=["a"], optional_params=["b"])
+        registry.register(
+            "test", lambda: None, required_params=["a"], optional_params=["b"]
+        )
         info = registry.get_info("test")
         assert info is not None
         assert info["required_params"] == ["a"]

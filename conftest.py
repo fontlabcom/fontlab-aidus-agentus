@@ -18,7 +18,10 @@ ROOT = Path(__file__).resolve().parent
 def pytest_sessionstart(session):
     stray = ROOT / "aidus_config.json"
     if stray.exists():
-        pytest.exit(f"{stray} exists: tests (and the live FontLab) would load it. Move it away.", returncode=3)
+        pytest.exit(
+            f"{stray} exists: tests (and the live FontLab) would load it. Move it away.",
+            returncode=3,
+        )
 
 
 @pytest.fixture(autouse=True)
@@ -27,7 +30,12 @@ def isolated_home(tmp_path_factory, monkeypatch):
     home = tmp_path_factory.mktemp("home")
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.setenv("USERPROFILE", str(home))
-    for name in ("AIDUS_CONFIG", "AIDUS_PYTHON", "AIDUS_FONTLAB_MCP_COMMAND", "FONTLAB_MCP_COMMAND"):
+    for name in (
+        "AIDUS_CONFIG",
+        "AIDUS_PYTHON",
+        "AIDUS_FONTLAB_MCP_COMMAND",
+        "FONTLAB_MCP_COMMAND",
+    ):
         monkeypatch.delenv(name, raising=False)
     # Provider keys from the developer's shell must never reach a test child process.
     for name in [n for n in os.environ if n.endswith("_API_KEY")]:

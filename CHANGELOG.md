@@ -5,11 +5,15 @@ this_file: CHANGELOG.md
 ## Unreleased
 
 - Documentation uses fly-january 0.4.0 or later (remote theme assets) and keeps MaterialX assets local.
+
 - Documentation builds accept fly-january 0.3.0 or later.
 
 - PyPI Trusted Publishing requires the project owner to configure GitHub repository `fontlabcom/fontlab-aidus-agentus`, workflow `release.yml` and environment `pypi`. The local `publish.sh` dispatches this workflow (`403fca2`).
+
 - Issue 271 — the installer reached main at `acb7464`. Release run 44414672850 and Documentation run 44412329542 passed at that SHA. Both PyPI v1.1.19 archives matched their published SHA-256 digests, and the sdist installer matched the tagged source byte for byte.
+
 - Issue 242 — verified the GitHub repository and primary checkout names with `git remote get-url origin` and `git rev-parse --git-common-dir`. At v1.1.12 (`aacf000c`), the ordinary wheel and sdist install checks matched all 42 host files.
+
 - Issue 255 — reconciled authored Fly examples and package guidance with the host/brain split at `aacf000c`. The release checks passed 920 brain tests, 796 host tests and 11 provider routes.
 
 - Site now uses the fly-january 0.2.1 theme (chrome: fontlab).
@@ -36,6 +40,7 @@ Consumer integration, released archives and native execution remain separate che
 - `tests/test_standalone_install.py` tests the stub, the install table and the sdist.
 - The sdist now ships `install.vfpy`.
 - README describes the stub install.
+
 ## 2026-11-14 — Functional work order documented
 
 - Added the owner's functional-progress-first guidance and repository-specific priorities, including cross-package compatibility and a later detailed testing pass. Existing mandatory hooks, holds and unfinished work remain in force.
@@ -83,7 +88,7 @@ Consumer integration, released archives and native execution remain separate che
   folder; the link target is never written. A directory where a script file
   belongs is still refused.
 - Required packages are installed on every run. Packages that no package
-  index carries (the fontlab-* packages, pythonqtside) are installed from
+  index carries (the fontlab-\* packages, pythonqtside) are installed from
   checkouts beside this one through their own `install.vfpy`, once per run
   and safe against cycles. uv receives every other requirement, so version
   ranges, markers and extras are enforced. Without uv, sibling checkouts are
@@ -166,9 +171,9 @@ Prepared repository-specific organization, test and MVP/delivery guidance from c
 
 The November3 universal pause/D34-only/uncommitted handoff is superseded by current Issue230/207 authority. Native CurrentGlyph, M1–M11, read-scope/calibration and full four-package load-check scenarios remain open. Historical passing results retain their dated source and acceptance scope in the entries above and original history below. This documentation change creates no new runtime acceptance.
 
----
-this_file: CHANGELOG.md
----
+______________________________________________________________________
+
+## this_file: CHANGELOG.md
 
 ## Issue 201: package-aware agent and legacy residue port — 2026-11-03
 
@@ -353,16 +358,17 @@ no full-green, safe-read or native acceptance is claimed. Protected aidus-code
 and canonical checkout unchanged. No push while these acceptance failures remain.
 
 Exact commands through rtk proxy, candidate cwd:
+
 - env PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=<isolated read candidate> .venv-host/bin/python -B -m pytest --import-mode=importlib -p pytest_asyncio.plugin -p no:cacheprovider -q tests/test_executor_config_edges.py tests/test_native_boundaries.py:exit0,71baseline.
 - Same command tests/test_automatic_metric_guard.py before fix:exit1,17failed2passed; after fix plus tests/test_executor_config_edges.py tests/test_native_boundaries.py tests/test_client_protocol.py:exit0,116passed.
 - Same environment with COVERAGE_FILE=<evidence folder>/automatic.coverage and .venv/bin/python -B -m pytest --import-mode=importlib -p pytest_cov -p pytest_asyncio.plugin -p no:cacheprovider --cov --cov-report=term -q:exit1,2failed782passed.
-- Host interpreter -B -m pytest --import-mode=importlib -p pytest_asyncio.plugin -p no:cacheprovider -q aidus_code_plugin/tests tests --ignore=tests/test_production_entrypoint.py --ignore-glob='tests/test_brain_*':exit1,2failed664passed.
+- Host interpreter -B -m pytest --import-mode=importlib -p pytest_asyncio.plugin -p no:cacheprovider -q aidus_code_plugin/tests tests --ignore=tests/test_production_entrypoint.py --ignore-glob='tests/test_brain\_\*':exit1,2failed664passed.
 - ruff check --select F821 tests/test_automatic_metric_guard.py aidus_code_plugin/executor.py; git diff --check:each exit0.
 
 Wait, but: initial CurrentGlyph preflight can still alter metadata on affected
 hosts. This guard protects setters/notifications only; whole-call/native writer
 preservation, current-host calibration and migration removal remain open.
-Evidence: external aidus-read-evidence-20261101/automatic-*.log.
+Evidence: external aidus-read-evidence-20261101/automatic-\*.log.
 
 # Verified changes
 
@@ -416,8 +422,7 @@ Evidence: external aidus-read-evidence-20261101/automatic-*.log.
 - Inventoried every aidus-code file (HEAD 6377303 plus the owner's working
   tree; 1705 entries): none left missing. 21 more files were migrated with
   provenance (`original/`, `migration.json`), each exclusion has a reason.
-- New `fontlab_aidus_code.install` (`fontlab-aidus-install install|check|
-  uninstall`) ports the old install.py: manages only
+- New `fontlab_aidus_code.install` (`fontlab-aidus-install install|check| uninstall`) ports the old install.py: manages only
   `<user folder>/Scripts/Aidus Code` and never replaces entries it did not
   write.
 - Ported docs: `docs/fontlab-mcp.md`, `docs/external-agents-mcp.md`,
@@ -493,12 +498,16 @@ Evidence: external aidus-read-evidence-20261101/automatic-*.log.
 
 Finished migration of aidus-code into fontlab-aidus-code (1705 entries inventoried; migrated with provenance, every exclusion reasoned) and closed the plugin gaps: Undo pre/post with no-op skip, bounded history reload, BrainLog, installer with per-file ownership manifest and lossless rename-aside protocol (no data loss under crash/permission injection), staging, sandboxed-script timeout restoring the caller's trace function.
 
-
 - Extracted the existing FontLab ACP plugin and AgentPool coding brain into a hatch-vcs package with fontlab_aidus_code API and fontlab-aidus-acp executable.
+
 - Added explicit lightweight host/optional Python3.13 brain boundary and verified dependency versions.
+
 - Delegated native bridge, discovery and setup to FontLab Remopy; retained agent role/tool policies and legacy imports.
+
 - Fixed installed package imports, external interpreter selection, native QObject lookup, QByteArray conversion, Qt5 process completion, process-start verification, reentrant shutdown and ACP EOF cleanup.
+
 - Fixed native dock registration and missing retained UI state attributes; verified actual rendered native chat and read-only MCP interaction.
+
 - Preserved original source/tests/fixtures/licenses with hash accounting; excluded private/build artifacts from distributions.
 
 - Review round1: corrected native fallback glyph Unicode/advance/sidebearing APIs with disposable readback proof; implemented client-owned fresh-session reconnect without replay; propagated configured keys into child-only provider environment and delegated selected-model readiness to the external brain.
@@ -506,6 +515,7 @@ Finished migration of aidus-code into fontlab-aidus-code (1705 entries inventori
 - Corrected native scroll/input property reads and button-slot arguments; tested actual reconnect and submit paths.
 
 - Keep healthy idle ACP sessions connected; time outstanding requests from submission and matching progress, preserving unknown-outcome errors without replay.
+
 - Preserve split UTF-8 characters across native QProcess reads; report malformed/incomplete ACP stdout and reset decoders across connection boundaries.
 
 ## v0.2.0 publication verified
@@ -535,10 +545,10 @@ are verified with the actual loader and mocked Qt, including fallback precedence
 
 1. Reproduce the review's UTF-16 failure with a binary-content launcher test;
    cover invalid UTF-8, malformed JSON and non-object JSON with safe diagnostics.
-2. Catch config decoding failures alongside parse/read failures, report the
+1. Catch config decoding failures alongside parse/read failures, report the
    affected path without file contents, and preserve repair-file selection and
    exclusive creation. Verify fallback to a later valid config still works.
-3. Run the full Python 3.13 suite and scoped checks; update evidence/docs. The
+1. Run the full Python 3.13 suite and scoped checks; update evidence/docs. The
    review lists no Minor findings. Do not stage, commit or access private sources.
 
 ## Fallback tool argument contract
@@ -550,9 +560,9 @@ Complete: canonical script mapping corrected, all three brain wrappers audited,
    through the real ACP extension helper and `FontLabExecutor.run`, with a
    mocked FontLab glyph. Check canonical arguments before executor aliases,
    tool results and glyph readback; guard coverage for newly added brain tools.
-2. Send `code` from the brain's script wrapper, preserving its public `script`
+1. Send `code` from the brain's script wrapper, preserving its public `script`
    argument. Audit all other wrappers for name/argument mismatches.
-3. Run `.venv/bin/python -m pytest --import-mode=importlib -q`, inspect the diff
+1. Run `.venv/bin/python -m pytest --import-mode=importlib -q`, inspect the diff
    and status, and record results without staging or committing.
 
 ## Documentation and menu follow-up
@@ -569,20 +579,20 @@ performed here.
 
 1. Audit the current host, brain, configuration, MCP and distribution code; run
    the existing Python 3.13 suite as a baseline.
-2. Rewrite README.md and add focused architecture/troubleshooting docs. Describe
+1. Rewrite README.md and add focused architecture/troubleshooting docs. Describe
    local and released-asset installation accurately, the host/brain boundary,
    configuration precedence, model selection and the verification limits.
-3. Add a short CONFIGURE.md covering all host JSON keys, a minimal example,
+1. Add a short CONFIGURE.md covering all host JSON keys, a minimal example,
    child-only provider credentials and a safe verification procedure.
-4. Add exactly the runnable thin .py launchers and README.md in `Aidus Code/`.
+1. Add exactly the runnable thin .py launchers and README.md in `Aidus Code/`.
    Delegate work to installed packages with lazy imports; defer dock startup
    through Qt to respect the five-second Scripts-menu deadline. Support start,
    MCP enablement and opening the active configuration without overwriting it.
    Do not create symlinks or modify the owner's private source directory.
-5. Test compilation/import, missing dependencies, bounded script size, deferred
+1. Test compilation/import, missing dependencies, bounded script size, deferred
    startup and configuration creation/opening with mocked FontLab/Qt modules.
    Ensure the sdist includes the scripts and their documentation/tests.
-6. Run the full Python 3.13 pytest suite with actual brain/dev dependencies,
+1. Run the full Python 3.13 pytest suite with actual brain/dev dependencies,
    check distribution contents and intended Git changes, then record counts and
    limitations in WORK.md and CHANGELOG.md. Do not stage or commit.
 
@@ -591,19 +601,29 @@ performed here.
 # Tasks
 
 - [x] Reproduce issue 104 non-UTF-8 configuration repair with failing tests.
+
 - [x] Report invalid configs safely and open existing repair files unchanged.
+
 - [x] Verify fallback precedence, full suite and review evidence.
 
 - [x] Round-trip every brain fallback tool through the real plugin executor.
+
 - [x] Send canonical script arguments and fix any other discovered mismatches.
+
 - [x] Run the full suite and record fallback-tool regression evidence.
 
 - [x] Audit code and run the Python 3.13 baseline suite.
+
 - [x] Update README and architecture/troubleshooting docs to match the code.
+
 - [x] Add short CONFIGURE.md with all JSON keys and safe provider-key setup.
+
 - [x] Add thin FontLab launchers and README in `Aidus Code/`; create no symlinks.
+
 - [x] Test scripts without FontLab, lazy/deferred startup and missing packages.
+
 - [x] Include launchers/docs in sdist and inspect built artifacts.
+
 - [x] Run the complete Python 3.13 suite, record results and check Git status.
 
 No implementation tasks remain in this follow-up. The orchestrator owns linking
@@ -631,6 +651,7 @@ No runtime dependency pin or regression expectation was weakened.
 ## 2026-11-03 — install.vfpy fixes from runs inside FontLab 9
 
 Verified by installing all nine packages inside FontLab 9 (Python 3.11.6, arm64).
+
 - Dependencies with console scripts (glyphsLib, fontTools) failed: uv writes them to
   `site-packages/../../../bin`, which resolves through the venv link to the FontLab
   folder. `bin`, `share` and `include` there now link back into `.venv`.
@@ -674,6 +695,7 @@ tree or an untagged HEAD) and `install.vfpy` (editable install into FontLab's ve
 from inside FontLab). Version stays hatch-vcs from `vX.Y.Z` tags.
 
 <!-- workspace-handoff:2026-11-03 -->
+
 ## 2026-11-03 — documentation handoff for November 2–3
 
 The isolated identity candidate has 146 focused checks on both Python versions and828 full-suite passes, with one real CurrentGlyph preservation failure.
@@ -688,6 +710,7 @@ no runtime source, installation, native session, branch/ref, release or site was
 changed by this documentation maintenance. Source/archive/ordinary/native and
 promotion acceptance remain separate claims. Detailed workspace evidence is
 recorded in the root CHANGELOG and retained verification reports.
+
 <!-- /workspace-handoff -->
 
 ## Aidus preflight errors verified; active selection remains held — 2026-11-01
@@ -836,16 +859,17 @@ no full-green, safe-read or native acceptance is claimed. Protected aidus-code
 and canonical checkout unchanged. No push while these acceptance failures remain.
 
 Exact commands through rtk proxy, candidate cwd:
+
 - env PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=<isolated read candidate> .venv-host/bin/python -B -m pytest --import-mode=importlib -p pytest_asyncio.plugin -p no:cacheprovider -q tests/test_executor_config_edges.py tests/test_native_boundaries.py:exit0,71baseline.
 - Same command tests/test_automatic_metric_guard.py before fix:exit1,17failed2passed; after fix plus tests/test_executor_config_edges.py tests/test_native_boundaries.py tests/test_client_protocol.py:exit0,116passed.
 - Same environment with COVERAGE_FILE=<evidence folder>/automatic.coverage and .venv/bin/python -B -m pytest --import-mode=importlib -p pytest_cov -p pytest_asyncio.plugin -p no:cacheprovider --cov --cov-report=term -q:exit1,2failed782passed.
-- Host interpreter -B -m pytest --import-mode=importlib -p pytest_asyncio.plugin -p no:cacheprovider -q aidus_code_plugin/tests tests --ignore=tests/test_production_entrypoint.py --ignore-glob='tests/test_brain_*':exit1,2failed664passed.
+- Host interpreter -B -m pytest --import-mode=importlib -p pytest_asyncio.plugin -p no:cacheprovider -q aidus_code_plugin/tests tests --ignore=tests/test_production_entrypoint.py --ignore-glob='tests/test_brain\_\*':exit1,2failed664passed.
 - ruff check --select F821 tests/test_automatic_metric_guard.py aidus_code_plugin/executor.py; git diff --check:each exit0.
 
 Wait, but: initial CurrentGlyph preflight can still alter metadata on affected
 hosts. This guard protects setters/notifications only; whole-call/native writer
 preservation, current-host calibration and migration removal remain open.
-Evidence: external aidus-read-evidence-20261101/automatic-*.log.
+Evidence: external aidus-read-evidence-20261101/automatic-\*.log.
 
 # Verified changes
 
@@ -894,8 +918,7 @@ Evidence: external aidus-read-evidence-20261101/automatic-*.log.
 - Inventoried every aidus-code file (HEAD 6377303 plus the owner's working
   tree; 1705 entries): none left missing. 21 more files were migrated with
   provenance (`original/`, `migration.json`), each exclusion has a reason.
-- New `fontlab_aidus_code.install` (`fontlab-aidus-install install|check|
-  uninstall`) ports the old install.py: manages only
+- New `fontlab_aidus_code.install` (`fontlab-aidus-install install|check| uninstall`) ports the old install.py: manages only
   `<user folder>/Scripts/Aidus Code` and never replaces entries it did not
   write.
 - Ported docs: `docs/fontlab-mcp.md`, `docs/external-agents-mcp.md`,
@@ -971,12 +994,16 @@ Evidence: external aidus-read-evidence-20261101/automatic-*.log.
 
 Finished migration of aidus-code into fontlab-aidus-code (1705 entries inventoried; migrated with provenance, every exclusion reasoned) and closed the plugin gaps: Undo pre/post with no-op skip, bounded history reload, BrainLog, installer with per-file ownership manifest and lossless rename-aside protocol (no data loss under crash/permission injection), staging, sandboxed-script timeout restoring the caller's trace function.
 
-
 - Extracted the existing FontLab ACP plugin and AgentPool coding brain into a hatch-vcs package with fontlab_aidus_code API and fontlab-aidus-acp executable.
+
 - Added explicit lightweight host/optional Python3.13 brain boundary and verified dependency versions.
+
 - Delegated native bridge, discovery and setup to FontLab Remopy; retained agent role/tool policies and legacy imports.
+
 - Fixed installed package imports, external interpreter selection, native QObject lookup, QByteArray conversion, Qt5 process completion, process-start verification, reentrant shutdown and ACP EOF cleanup.
+
 - Fixed native dock registration and missing retained UI state attributes; verified actual rendered native chat and read-only MCP interaction.
+
 - Preserved original source/tests/fixtures/licenses with hash accounting; excluded private/build artifacts from distributions.
 
 - Review round1: corrected native fallback glyph Unicode/advance/sidebearing APIs with disposable readback proof; implemented client-owned fresh-session reconnect without replay; propagated configured keys into child-only provider environment and delegated selected-model readiness to the external brain.
@@ -984,6 +1011,7 @@ Finished migration of aidus-code into fontlab-aidus-code (1705 entries inventori
 - Corrected native scroll/input property reads and button-slot arguments; tested actual reconnect and submit paths.
 
 - Keep healthy idle ACP sessions connected; time outstanding requests from submission and matching progress, preserving unknown-outcome errors without replay.
+
 - Preserve split UTF-8 characters across native QProcess reads; report malformed/incomplete ACP stdout and reset decoders across connection boundaries.
 
 ## v0.2.0 publication verified
@@ -1013,10 +1041,10 @@ are verified with the actual loader and mocked Qt, including fallback precedence
 
 1. Reproduce the review's UTF-16 failure with a binary-content launcher test;
    cover invalid UTF-8, malformed JSON and non-object JSON with safe diagnostics.
-2. Catch config decoding failures alongside parse/read failures, report the
+1. Catch config decoding failures alongside parse/read failures, report the
    affected path without file contents, and preserve repair-file selection and
    exclusive creation. Verify fallback to a later valid config still works.
-3. Run the full Python 3.13 suite and scoped checks; update evidence/docs. The
+1. Run the full Python 3.13 suite and scoped checks; update evidence/docs. The
    review lists no Minor findings. Do not stage, commit or access private sources.
 
 ## Fallback tool argument contract
@@ -1028,9 +1056,9 @@ Complete: canonical script mapping corrected, all three brain wrappers audited,
    through the real ACP extension helper and `FontLabExecutor.run`, with a
    mocked FontLab glyph. Check canonical arguments before executor aliases,
    tool results and glyph readback; guard coverage for newly added brain tools.
-2. Send `code` from the brain's script wrapper, preserving its public `script`
+1. Send `code` from the brain's script wrapper, preserving its public `script`
    argument. Audit all other wrappers for name/argument mismatches.
-3. Run `.venv/bin/python -m pytest --import-mode=importlib -q`, inspect the diff
+1. Run `.venv/bin/python -m pytest --import-mode=importlib -q`, inspect the diff
    and status, and record results without staging or committing.
 
 ## Documentation and menu follow-up
@@ -1047,20 +1075,20 @@ performed here.
 
 1. Audit the current host, brain, configuration, MCP and distribution code; run
    the existing Python 3.13 suite as a baseline.
-2. Rewrite README.md and add focused architecture/troubleshooting docs. Describe
+1. Rewrite README.md and add focused architecture/troubleshooting docs. Describe
    local and released-asset installation accurately, the host/brain boundary,
    configuration precedence, model selection and the verification limits.
-3. Add a short CONFIGURE.md covering all host JSON keys, a minimal example,
+1. Add a short CONFIGURE.md covering all host JSON keys, a minimal example,
    child-only provider credentials and a safe verification procedure.
-4. Add exactly the runnable thin .py launchers and README.md in `Aidus Code/`.
+1. Add exactly the runnable thin .py launchers and README.md in `Aidus Code/`.
    Delegate work to installed packages with lazy imports; defer dock startup
    through Qt to respect the five-second Scripts-menu deadline. Support start,
    MCP enablement and opening the active configuration without overwriting it.
    Do not create symlinks or modify the owner's private source directory.
-5. Test compilation/import, missing dependencies, bounded script size, deferred
+1. Test compilation/import, missing dependencies, bounded script size, deferred
    startup and configuration creation/opening with mocked FontLab/Qt modules.
    Ensure the sdist includes the scripts and their documentation/tests.
-6. Run the full Python 3.13 pytest suite with actual brain/dev dependencies,
+1. Run the full Python 3.13 pytest suite with actual brain/dev dependencies,
    check distribution contents and intended Git changes, then record counts and
    limitations in WORK.md and CHANGELOG.md. Do not stage or commit.
 
@@ -1069,19 +1097,29 @@ performed here.
 # Tasks
 
 - [x] Reproduce issue 104 non-UTF-8 configuration repair with failing tests.
+
 - [x] Report invalid configs safely and open existing repair files unchanged.
+
 - [x] Verify fallback precedence, full suite and review evidence.
 
 - [x] Round-trip every brain fallback tool through the real plugin executor.
+
 - [x] Send canonical script arguments and fix any other discovered mismatches.
+
 - [x] Run the full suite and record fallback-tool regression evidence.
 
 - [x] Audit code and run the Python 3.13 baseline suite.
+
 - [x] Update README and architecture/troubleshooting docs to match the code.
+
 - [x] Add short CONFIGURE.md with all JSON keys and safe provider-key setup.
+
 - [x] Add thin FontLab launchers and README in `Aidus Code/`; create no symlinks.
+
 - [x] Test scripts without FontLab, lazy/deferred startup and missing packages.
+
 - [x] Include launchers/docs in sdist and inspect built artifacts.
+
 - [x] Run the complete Python 3.13 suite, record results and check Git status.
 
 No implementation tasks remain in this follow-up. The orchestrator owns linking
@@ -1100,7 +1138,6 @@ Startup checks pass in an isolated Python3.13 environment; a system-package
 overlay had incorrectly activated an unrelated optional Jinja filter import.
 No runtime dependency pin or regression expectation was weakened.
 
-
 ## 2026-11-06 — Issue 233 Aidus host/brain documentation source
 
 Twelve authored pages preserve all six existing guides and their icon, host/brain installation, configuration, package scope, ACP, CurrentGlyph and M1–M11 limits. Maintained guide paths and the sdist follow src_docs/md; the sole runtime delta is launcher troubleshooting guidance. Host arm64 Python 3.11 baseline/current 29 tests pass; launchers.py has 100% combined statement/branch coverage with no exclusions. Genuine wheel/sdist/from-sdist-wheel and a noneditable arm64 ordinary install preserve runtime/source/legal payloads and verify RECORD. No provider, brain or FontLab execution occurred.
@@ -1114,7 +1151,6 @@ Private Pages configuration, requests and deployment remain owner-held.
 Independent review and controller source-X/fresh-epoch/generated-Y delivery remain
 required; the writer made no commit, push, tag or canonical installation.
 
-
 ## 2026-11-07 — Exact frontend notices and English search assets
 
 Added exact upstream frontend notices and source-map provenance for the existing MaterialX 10.1.8 payload. Explicit English configuration and a small build hook reject language, corpus, reference, asset-set or hash drift before omitting the 35 unused language helpers. All nine retained core assets, original product legal files, guides, catalogue rows, media, runtime and dependency/build locks are preserved.
@@ -1123,7 +1159,6 @@ The strict site build and all 35 documentation tests pass. The complete new hook
 
 Private Pages configuration, grants, requests and publication remain owner-held; this source follow-up adds none.
 No product release or installation is claimed. Prior ordinary artifacts remain bound to their recorded revisions; a later Git revision changes genuine hatch-vcs metadata. Full current source archives include these documentation additions; no unchanged-sdist or whole-wheel identity is asserted. Native acceptance and owner installation remain separate.
-
 
 ## 2026-11-07 — installed icon path-tuple inventory refinement
 

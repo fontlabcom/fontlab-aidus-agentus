@@ -46,12 +46,16 @@ class TestFindConfigPaths:
         home = os.path.expanduser("~")
         assert any(home in p for p in paths)
 
-    def test_find_config_paths_when_renamed_then_new_folder_precedes_legacy_fallback(self):
+    def test_find_config_paths_when_renamed_then_new_folder_precedes_legacy_fallback(
+        self,
+    ):
         home = os.path.expanduser("~")
         paths = config._find_config_paths()
         current = os.path.join(home, ".config", "aidus_agentus", "config.json")
         legacy = os.path.join(home, ".config", "aidus_code", "config.json")
-        assert paths.index(current) < paths.index(legacy), "pre-rename config must stay readable, after the new one"
+        assert paths.index(current) < paths.index(legacy), (
+            "pre-rename config must stay readable, after the new one"
+        )
 
 
 class TestLoadConfig:
@@ -72,7 +76,9 @@ class TestLoadConfig:
             temp_path = f.name
 
         try:
-            with mock.patch.object(config, "_find_config_paths", return_value=[temp_path]):
+            with mock.patch.object(
+                config, "_find_config_paths", return_value=[temp_path]
+            ):
                 result = config.load_config()
                 assert result["timeout_seconds"] == 60
                 assert result["log_level"] == "DEBUG"
@@ -86,7 +92,9 @@ class TestLoadConfig:
             temp_path = f.name
 
         try:
-            with mock.patch.object(config, "_find_config_paths", return_value=[temp_path]):
+            with mock.patch.object(
+                config, "_find_config_paths", return_value=[temp_path]
+            ):
                 result = config.load_config()
                 assert result["timeout_seconds"] == 30
         finally:

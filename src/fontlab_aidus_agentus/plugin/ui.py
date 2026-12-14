@@ -151,7 +151,9 @@ except ImportError:
         def addLayout(self, layout: Any, stretch: int = 0) -> None:
             pass
 
-        def setContentsMargins(self, left: int, top: int, right: int, bottom: int) -> None:
+        def setContentsMargins(
+            self, left: int, top: int, right: int, bottom: int
+        ) -> None:
             pass
 
         def setSpacing(self, s: int) -> None:
@@ -220,7 +222,9 @@ class AidusAgentusDock(QDockWidget):  # type: ignore[misc]
     MAX_MESSAGE_CHARS = 20000  # Longer messages are saved truncated.
     MAX_HISTORY_BYTES = 2000000  # history.json size cap; the oldest rows go first.
 
-    def __init__(self, parent: Any = None, client: Optional[AidusAgentusClient] = None) -> None:
+    def __init__(
+        self, parent: Any = None, client: Optional[AidusAgentusClient] = None
+    ) -> None:
         super(AidusAgentusDock, self).__init__("Aidus Agentus", parent)
 
         # E6.01: Object name for state persistence
@@ -268,7 +272,9 @@ class AidusAgentusDock(QDockWidget):  # type: ignore[misc]
 
         # E6.11: Thinking indicator
         self._thinking_label = QLabel("Thinking...")
-        self._thinking_label.setStyleSheet("color: #9E9E9E; font-style: italic; padding: 4px;")
+        self._thinking_label.setStyleSheet(
+            "color: #9E9E9E; font-style: italic; padding: 4px;"
+        )
         self._thinking_label.setVisible(False)
 
         # E6.03: Input field
@@ -375,7 +381,9 @@ class AidusAgentusDock(QDockWidget):  # type: ignore[misc]
         self._scroll_to_bottom()
 
         if save:
-            self._history_data.append({"role": role, "content": text, "timestamp": timestamp})
+            self._history_data.append(
+                {"role": role, "content": text, "timestamp": timestamp}
+            )
             self._save_history()
 
     def _detect_is_dark(self) -> bool:
@@ -397,10 +405,18 @@ class AidusAgentusDock(QDockWidget):  # type: ignore[misc]
         try:
             size = os.path.getsize(self.HISTORY_FILE)
         except OSError as e:
-            self.append_text("system", "History file unavailable: %s" % e.__class__.__name__, save=False)
+            self.append_text(
+                "system",
+                "History file unavailable: %s" % e.__class__.__name__,
+                save=False,
+            )
             return
         if size > 4 * self.MAX_HISTORY_BYTES:
-            self.append_text("system", "History file too large (%d bytes); ignored" % size, save=False)
+            self.append_text(
+                "system",
+                "History file too large (%d bytes); ignored" % size,
+                save=False,
+            )
             return
 
         try:
@@ -408,7 +424,8 @@ class AidusAgentusDock(QDockWidget):  # type: ignore[misc]
                 data = json.load(f)
                 if isinstance(data, list):
                     rows = [
-                        msg for msg in data
+                        msg
+                        for msg in data
                         if isinstance(msg, dict) and "role" in msg and "content" in msg
                     ]
                     for msg in self._bounded(rows):
@@ -432,11 +449,15 @@ class AidusAgentusDock(QDockWidget):  # type: ignore[misc]
         """Newest rows within MAX_HISTORY rows and MAX_HISTORY_BYTES of compact JSON,
         each message cut to MAX_MESSAGE_CHARS."""
         kept, size = [], 2  # the enclosing brackets
-        for msg in reversed(rows[-self.MAX_HISTORY:]):
+        for msg in reversed(rows[-self.MAX_HISTORY :]):
             content = str(msg["content"])
             if len(content) > self.MAX_MESSAGE_CHARS:
-                msg = dict(msg, content=content[: self.MAX_MESSAGE_CHARS] + " … [truncated]")
-            row = len(json.dumps(msg).encode("utf-8")) + (2 if kept else 0)  # ", " separator
+                msg = dict(
+                    msg, content=content[: self.MAX_MESSAGE_CHARS] + " … [truncated]"
+                )
+            row = len(json.dumps(msg).encode("utf-8")) + (
+                2 if kept else 0
+            )  # ", " separator
             if size + row > self.MAX_HISTORY_BYTES:
                 break
             kept.append(msg)

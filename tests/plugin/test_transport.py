@@ -11,7 +11,11 @@ import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from fontlab_aidus_agentus.plugin.transport import VALID_STATE_TRANSITIONS, ACPTransport, TransportState
+from fontlab_aidus_agentus.plugin.transport import (
+    VALID_STATE_TRANSITIONS,
+    ACPTransport,
+    TransportState,
+)
 
 
 class TestTransportState:
@@ -44,7 +48,9 @@ class TestACPTransportInit:
         assert transport.state() == TransportState.DISCONNECTED
 
     def test_init_with_paths(self) -> None:
-        transport = ACPTransport(python_exe="/usr/bin/python3", boot_script="/path/to/boot.py")
+        transport = ACPTransport(
+            python_exe="/usr/bin/python3", boot_script="/path/to/boot.py"
+        )
         assert transport._python_exe == "/usr/bin/python3"
         assert transport._boot_script == "/path/to/boot.py"
 
@@ -155,14 +161,18 @@ class TestStartStop:
     """Tests for start/stop functionality."""
 
     def test_start_fails_with_invalid_python(self) -> None:
-        transport = ACPTransport(python_exe="/nonexistent/python", boot_script="/tmp/boot.py")
+        transport = ACPTransport(
+            python_exe="/nonexistent/python", boot_script="/tmp/boot.py"
+        )
         success, error = transport.start()
         assert not success
         assert "not found" in error
         assert transport.state() == TransportState.ERROR
 
     def test_start_fails_with_invalid_boot_script(self) -> None:
-        transport = ACPTransport(python_exe=sys.executable, boot_script="/nonexistent/boot.py")
+        transport = ACPTransport(
+            python_exe=sys.executable, boot_script="/nonexistent/boot.py"
+        )
         success, error = transport.start()
         assert not success
         assert "not found" in error

@@ -73,12 +73,12 @@ pythonqtside, glyport, fontport, plugmix, scriptmix, remopy). Read
 
 ## Where things live
 
-| Need | Path |
-| --- | --- |
-| Menu scripts (the only ones exposed in FontLab) | `Scripts/Aidus Agentus/` |
-| Diagnostics run in FontLab | `run_in_fontlab/check_aidus_in_fontlab.vfpy`, `run_in_fontlab/enable_fontlab_mcp.vfpy` |
-| Agent roles, tools, models | `src/fontlab_aidus_agentus/core/agents.yml`, `src_docs/md/guides/architecture.md` |
-| Open work | [PLAN.md](PLAN.md), [TODO.md](TODO.md); history in [CHANGELOG.md](CHANGELOG.md) |
+| Need                                            | Path                                                                                   |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Menu scripts (the only ones exposed in FontLab) | `Scripts/Aidus Agentus/`                                                               |
+| Diagnostics run in FontLab                      | `run_in_fontlab/check_aidus_in_fontlab.vfpy`, `run_in_fontlab/enable_fontlab_mcp.vfpy` |
+| Agent roles, tools, models                      | `src/fontlab_aidus_agentus/core/agents.yml`, `src_docs/md/guides/architecture.md`      |
+| Open work                                       | [PLAN.md](PLAN.md), [TODO.md](TODO.md); history in [CHANGELOG.md](CHANGELOG.md)        |
 
 ## Milestones and delivery
 
@@ -103,13 +103,11 @@ CHANGELOG. Keep implemented-only native/artifact checks open in TODO. Issue 123
 remains paused; no instruction here authorizes driving the owner's FontLab,
 installing into its user folder or publishing a site.
 
-
 ## Documentation source/build checks
 
 `src_docs/mkdocs.yml` uses fly-january 0.4.0 or later (remote theme assets) for the FontLab menu and footer.
 Use the exact hash-locked `src_docs/requirements.txt` in a separate Python 3.13
-environment. With that environment active, run `sh src_docs/build.sh`, then `python -B -m unittest discover -s
-tests_docs -v`. Preserve source epoch, immutable source/output lineage and complete
+environment. With that environment active, run `sh src_docs/build.sh`, then `python -B -m unittest discover -s tests_docs -v`. Preserve source epoch, immutable source/output lineage and complete
 tracked plus ignored/untracked output parity. Do not run Pages operations while
 publication is owner-held. Runtime/native and installed-hook gates remain separate.
 

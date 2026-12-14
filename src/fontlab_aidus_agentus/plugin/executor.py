@@ -126,11 +126,17 @@ class FontLabExecutor:
     # E5.01: Main run() Dispatcher
     # ==========================================================================
 
-    def run(self, tool_name: str, arguments: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    def run(
+        self, tool_name: str, arguments: Optional[Dict[str, Any]] = None
+    ) -> Dict[str, Any]:
         """Execute a tool and return the result."""
         if arguments is None:
             arguments = {}
-        if tool_name == "run_fontlab_script" and "script" in arguments and "code" not in arguments:
+        if (
+            tool_name == "run_fontlab_script"
+            and "script" in arguments
+            and "code" not in arguments
+        ):
             arguments = {**arguments, "code": arguments["script"]}
             del arguments["script"]
 
@@ -187,7 +193,8 @@ class FontLabExecutor:
         missing = required - provided
         if missing:
             return self._make_error(
-                "Missing required params for %s: %s" % (tool_name, ", ".join(sorted(missing)))
+                "Missing required params for %s: %s"
+                % (tool_name, ", ".join(sorted(missing)))
             )
 
         unknown = provided - allowed
@@ -248,7 +255,11 @@ class FontLabExecutor:
             return font_error
         try:  # the workspace record answers without CurrentGlyph()'s destructive export
             active = fl.flWorkspace.instance().currentGlyph
-            if active is not None and active.glyph is not None and not getattr(active.glyph, "isNull", False):
+            if (
+                active is not None
+                and active.glyph is not None
+                and not getattr(active.glyph, "isNull", False)
+            ):
                 return None
         except AttributeError:
             pass
@@ -272,7 +283,11 @@ class FontLabExecutor:
         glyph = fl.CurrentGlyph()  # type: ignore[union-attr]
         if glyph is None:
             raise ToolError("No glyph is currently selected")
-        if hasattr(glyph, "lsb") or hasattr(glyph, "getLSB") or not hasattr(fl, "flGlyph"):
+        if (
+            hasattr(glyph, "lsb")
+            or hasattr(glyph, "getLSB")
+            or not hasattr(fl, "flGlyph")
+        ):
             return glyph
         return fl.flGlyph(glyph, fl.CurrentFont())  # type: ignore[union-attr]
 
@@ -294,8 +309,12 @@ class FontLabExecutor:
         if glyph is None or getattr(glyph, "isNull", False):
             return self._current_glyph()
         owner = getattr(glyph, "package", None)
-        if (package is None or getattr(package, "isNull", False) or owner is None
-                or owner.id != package.id):
+        if (
+            package is None
+            or getattr(package, "isNull", False)
+            or owner is None
+            or owner.id != package.id
+        ):
             raise ToolError("Active glyph does not belong to the active font")
         return glyph
 
@@ -318,9 +337,16 @@ class FontLabExecutor:
             return
         owner = getattr(shown, "package", None)
         font = fl.CurrentFont()  # type: ignore[union-attr]
-        if (shown.name != glyph.name or owner is None or package is None
-                or owner.id != package.id or package.fgId != font.id):
-            raise ToolError("The active glyph differs from the current glyph; select the glyph again")
+        if (
+            shown.name != glyph.name
+            or owner is None
+            or package is None
+            or owner.id != package.id
+            or package.fgId != font.id
+        ):
+            raise ToolError(
+                "The active glyph differs from the current glyph; select the glyph again"
+            )
 
     def _get_current_glyph_info(self) -> Dict[str, Any]:
         """Get information about the currently selected glyph."""
@@ -328,13 +354,28 @@ class FontLabExecutor:
         native = not hasattr(glyph, "width")
         if native:
             layer = self._metric_layer(glyph)
-            width, lsb, rsb = glyph.advanceWidth, glyph.getLSB(layer.transform), glyph.getRSB(layer.transform)
+            width, lsb, rsb = (
+                glyph.advanceWidth,
+                glyph.getLSB(layer.transform),
+                glyph.getRSB(layer.transform),
+            )
             unicode_value = self._native_unicode(glyph)
         else:
-            width, lsb, rsb, unicode_value = glyph.width, glyph.lsb, glyph.rsb, glyph.unicode
-        return {"name": glyph.name, "unicode": unicode_value, "width": width,
-                "lsb": lsb, "rsb": rsb, "height": getattr(glyph, "height", None),
-                "layers": len(getattr(glyph, "layers", []))}
+            width, lsb, rsb, unicode_value = (
+                glyph.width,
+                glyph.lsb,
+                glyph.rsb,
+                glyph.unicode,
+            )
+        return {
+            "name": glyph.name,
+            "unicode": unicode_value,
+            "width": width,
+            "lsb": lsb,
+            "rsb": rsb,
+            "height": getattr(glyph, "height", None),
+            "layers": len(getattr(glyph, "layers", [])),
+        }
 
     def _native_unicode(self, glyph: Any) -> Any:
         """Read the registered owner's record without rebuilding glyph data."""
@@ -343,8 +384,12 @@ class FontLabExecutor:
             raise ToolError("Glyph has no registered font owner")
         # findPackageId takes the FontGate id (uint), not flPackage.id; verified natively 2026-11-03.
         package = fl.flWorkspace.instance().findPackageId(owner.fgId)
-        if (package is None or package.isNull or package.id != owner.id
-                or package.fgId != owner.fgId):
+        if (
+            package is None
+            or package.isNull
+            or package.id != owner.id
+            or package.fgId != owner.fgId
+        ):
             raise ToolError("Glyph no longer belongs to its registered font")
         # Never read fgPackage on an orphan or fgGlyph on a fresh-note glyph.
         font = package.fgPackage
@@ -417,8 +462,13 @@ class FontLabExecutor:
             items().notifyChangesApplied("Aidus: set glyph metrics", [layer, glyph])
 
     def _apply_glyph_metrics(
-        self, glyph: Any, layer: Any, changes: List[str],
-        width: Optional[int], lsb: Optional[int], rsb: Optional[int],
+        self,
+        glyph: Any,
+        layer: Any,
+        changes: List[str],
+        width: Optional[int],
+        lsb: Optional[int],
+        rsb: Optional[int],
     ) -> Dict[str, Any]:
         native = layer is not None
         if width is not None:
@@ -430,7 +480,10 @@ class FontLabExecutor:
         if lsb is not None:
             if native:
                 if not glyph.setLSB(lsb, False, layer.transform) and not math.isclose(
-                    glyph.getLSB(layer.transform), lsb, rel_tol=0, abs_tol=METRIC_ABS_TOLERANCE
+                    glyph.getLSB(layer.transform),
+                    lsb,
+                    rel_tol=0,
+                    abs_tol=METRIC_ABS_TOLERANCE,
                 ):
                     return {"error": "LSB change was not applied", "changes": changes}
             else:
@@ -439,7 +492,10 @@ class FontLabExecutor:
         if rsb is not None:
             if native:
                 if not glyph.setRSB(rsb, layer.transform) and not math.isclose(
-                    glyph.getRSB(layer.transform), rsb, rel_tol=0, abs_tol=METRIC_ABS_TOLERANCE
+                    glyph.getRSB(layer.transform),
+                    rsb,
+                    rel_tol=0,
+                    abs_tol=METRIC_ABS_TOLERANCE,
                 ):
                     return {"error": "RSB change was not applied", "changes": changes}
             else:
@@ -448,8 +504,11 @@ class FontLabExecutor:
 
         result = {"success": True, "changes": changes, "glyph": glyph.name}
         if native:
-            result["metrics"] = {"width": glyph.advanceWidth, "lsb": glyph.getLSB(layer.transform),
-                                 "rsb": glyph.getRSB(layer.transform)}
+            result["metrics"] = {
+                "width": glyph.advanceWidth,
+                "lsb": glyph.getLSB(layer.transform),
+                "rsb": glyph.getRSB(layer.transform),
+            }
         return result
 
     # ==========================================================================
@@ -501,7 +560,10 @@ class FontLabExecutor:
             # E5.07: Capture traceback
             tb_lines = traceback.format_exc().splitlines()
             stdout_output = captured_stdout.getvalue()
-            error_result: Dict[str, Any] = {"error": "Script error", "traceback": tb_lines[-5:]}
+            error_result: Dict[str, Any] = {
+                "error": "Script error",
+                "traceback": tb_lines[-5:],
+            }
             if stdout_output:
                 error_result["stdout"] = stdout_output
             return error_result
@@ -585,7 +647,9 @@ class FontLabExecutor:
 
         events = [0]
 
-        def timeout_tracer(frame: Any, event: str, arg: Any) -> Optional[Callable[..., Any]]:
+        def timeout_tracer(
+            frame: Any, event: str, arg: Any
+        ) -> Optional[Callable[..., Any]]:
             if event == "call":
                 # A one-line loop (`while True: pass`) emits no line events on CPython 3.11;
                 # opcode events reach it on every version.

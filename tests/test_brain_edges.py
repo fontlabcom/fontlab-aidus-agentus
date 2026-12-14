@@ -9,7 +9,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from fontlab_aidus_agentus.core import boot, errors, fontlab_mcp, health, py_version_check
+from fontlab_aidus_agentus.core import (
+    boot,
+    errors,
+    fontlab_mcp,
+    health,
+    py_version_check,
+)
 from fontlab_aidus_agentus.core.config import validate_agents_yml
 
 AGENTS = Path(boot.__file__).with_name("agents.yml")
@@ -25,7 +31,9 @@ def _versions(table):
 
 
 def test_get_version_when_installed_as_fontlab_aidus_agentus_reports_it(monkeypatch):
-    monkeypatch.setattr(importlib.metadata, "version", _versions({"fontlab-aidus-agentus": "0.3.0"}))
+    monkeypatch.setattr(
+        importlib.metadata, "version", _versions({"fontlab-aidus-agentus": "0.3.0"})
+    )
     assert health.get_version() == "0.3.0"
 
 
@@ -36,7 +44,9 @@ def test_get_version_when_nothing_installed_is_dev(monkeypatch):
 
 def test_check_health_when_bundled_manifest_is_healthy():
     status = health.check_health(AGENTS)
-    assert status.status == "healthy" and status.config_valid and status.agent_count >= 3
+    assert (
+        status.status == "healthy" and status.config_valid and status.agent_count >= 3
+    )
     assert status.to_dict()["default_agent"] == status.default_agent
 
 
@@ -53,7 +63,9 @@ def test_check_health_when_manifest_malformed_is_unhealthy(tmp_path, text):
     path = tmp_path / "agents.yml"
     path.write_text(text, encoding="utf-8")
     status = health.check_health(path)
-    assert status.status == "unhealthy" and status.config_valid is False and status.error
+    assert (
+        status.status == "unhealthy" and status.config_valid is False and status.error
+    )
 
 
 def test_check_health_when_manifest_missing_is_unhealthy(tmp_path):
@@ -61,7 +73,9 @@ def test_check_health_when_manifest_missing_is_unhealthy(tmp_path):
 
 
 def test_validate_agents_yml_when_default_agent_unknown_raises(tmp_path):
-    source = AGENTS.read_text(encoding="utf-8").replace("default_agent:", "default_agent: ghost #", 1)
+    source = AGENTS.read_text(encoding="utf-8").replace(
+        "default_agent:", "default_agent: ghost #", 1
+    )
     path = tmp_path / "agents.yml"
     path.write_text(source, encoding="utf-8")
     with pytest.raises(ValueError, match="ghost"):
@@ -104,7 +118,9 @@ def test_discover_server_when_bridge_missing_selects_plugin(monkeypatch):
 
 def test_discover_server_when_disabled_never_probes(monkeypatch):
     monkeypatch.setenv("AIDUS_FONTLAB_MCP", "OFF")
-    monkeypatch.setattr(fontlab_mcp, "find_bridge", lambda: pytest.fail("must not search"))
+    monkeypatch.setattr(
+        fontlab_mcp, "find_bridge", lambda: pytest.fail("must not search")
+    )
     assert asyncio.run(fontlab_mcp.discover_server()) is None
 
 
@@ -126,7 +142,9 @@ def test_discover_server_when_catalogue_empty_selects_plugin(monkeypatch):
     assert asyncio.run(fontlab_mcp.discover_server()) is None
 
 
-def test_find_bridge_when_explicit_env_path_has_spaces_returns_it(monkeypatch, tmp_path):
+def test_find_bridge_when_explicit_env_path_has_spaces_returns_it(
+    monkeypatch, tmp_path
+):
     bridge = tmp_path / "Font Lab" / "fontlab-mcp"
     bridge.parent.mkdir()
     bridge.write_text("#!/bin/sh\n")
@@ -141,14 +159,18 @@ def test_find_bridge_when_explicit_env_path_missing_returns_none(monkeypatch, tm
 
 
 def test_bridge_parameters_when_built_relay_native_command(tmp_path):
-    params = fontlab_mcp.bridge_parameters("/Applications/FontLab 9.app/Contents/MacOS/fontlab-mcp")
+    params = fontlab_mcp.bridge_parameters(
+        "/Applications/FontLab 9.app/Contents/MacOS/fontlab-mcp"
+    )
     assert "/Applications/FontLab 9.app/Contents/MacOS/fontlab-mcp" in params.args
 
 
 def test_python_version_check_when_old_python_raises(monkeypatch):
     version = namedtuple("version_info", "major minor micro")(3, 11, 6)
     monkeypatch.setattr(py_version_check, "sys", SimpleNamespace(version_info=version))
-    with pytest.raises(RuntimeError, match=r"3\.13 or higher\. Current version: 3\.11\.6"):
+    with pytest.raises(
+        RuntimeError, match=r"3\.13 or higher\. Current version: 3\.11\.6"
+    ):
         py_version_check.check_python_version()
 
 
@@ -158,9 +180,11 @@ def test_python_version_check_when_current_passes():
 
 @pytest.mark.parametrize(
     "error,category",
-    [(errors.FontLabConnectionError(), errors.ErrorCategory.FONTLAB_CONNECTION),
-     (errors.ConfigurationError("bad"), errors.ErrorCategory.CONFIGURATION),
-     (errors.ToolExecutionError("x", "run"), errors.ErrorCategory.TOOL_EXECUTION)],
+    [
+        (errors.FontLabConnectionError(), errors.ErrorCategory.FONTLAB_CONNECTION),
+        (errors.ConfigurationError("bad"), errors.ErrorCategory.CONFIGURATION),
+        (errors.ToolExecutionError("x", "run"), errors.ErrorCategory.TOOL_EXECUTION),
+    ],
 )
 def test_error_types_when_built_carry_category(error, category):
     assert error.category == category

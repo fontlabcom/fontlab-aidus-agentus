@@ -36,7 +36,8 @@ async def test_discovery_when_disabled_does_not_spawn(monkeypatch):
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
-    "failure", [OSError("missing"), TimeoutError(), ExceptionGroup("rpc", [ValueError("auth")])]
+    "failure",
+    [OSError("missing"), TimeoutError(), ExceptionGroup("rpc", [ValueError("auth")])],
 )
 async def test_discovery_when_unavailable_returns_legacy_backend(monkeypatch, failure):
     monkeypatch.setattr(fontlab_mcp, "find_bridge", lambda: "/bridge")
@@ -69,13 +70,18 @@ def test_runtime_manifest_when_active_scopes_tools_and_resolves_prompt():
     parsed = AgentsManifest.model_validate(manifest)
     copilot = parsed.agents["fontlab_copilot"]
     assert copilot.tools == [], "Legacy tools must not shadow MCP schemas"
-    assert copilot.mcp_servers[0].enabled_tools is None, "Copilot must use the full catalogue"
+    assert copilot.mcp_servers[0].enabled_tools is None, (
+        "Copilot must use the full catalogue"
+    )
     assert parsed.agents["fontlab_analyst"].mcp_servers[0].enabled_tools == [
         "list_fonts",
         "get_glyph",
     ]
     assert "run_python" in parsed.agents["fontlab_coder"].mcp_servers[0].enabled_tools
-    assert "set_glyph_metrics" not in parsed.agents["fontlab_coder"].mcp_servers[0].enabled_tools
+    assert (
+        "set_glyph_metrics"
+        not in parsed.agents["fontlab_coder"].mcp_servers[0].enabled_tools
+    )
     assert "FontLab MCP" in copilot.system_prompt
 
 

@@ -3,6 +3,7 @@
 
 These are source regression traps, not evidence from a running FontLab.
 """
+
 from copy import deepcopy
 from types import SimpleNamespace
 
@@ -58,10 +59,17 @@ def test_info_when_note_is_fresh_preserves_full_payload(monkeypatch, entry):
         return glyph
 
     monkeypatch.setattr(executor, "FL_AVAILABLE", True)
-    monkeypatch.setattr(executor, "fl", SimpleNamespace(
-        CurrentFont=lambda: font, CurrentGlyph=current_glyph,
-        flWorkspace=SimpleNamespace(instance=lambda: workspace),
-    ))
+    monkeypatch.setattr(
+        executor,
+        "fl",
+        SimpleNamespace(
+            CurrentFont=lambda: font,
+            CurrentGlyph=current_glyph,
+            flWorkspace=SimpleNamespace(instance=lambda: workspace),
+        ),
+    )
     result = executor.FontLabExecutor().run("get_current_glyph_info")
     assert result["unicode"] == 65, "Keep the existing information feature"
-    assert payload == before, "Reading glyph information must preserve fresh note and full lib"
+    assert payload == before, (
+        "Reading glyph information must preserve fresh note and full lib"
+    )

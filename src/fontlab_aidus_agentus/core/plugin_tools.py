@@ -10,7 +10,9 @@ from agentpool import AgentContext  # noqa: TC002 - AgentPool resolves tool anno
 from agentpool_server.acp_server.input_provider import ACPInputProvider
 
 
-async def call_plugin(ctx: AgentContext, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+async def call_plugin(
+    ctx: AgentContext, name: str, arguments: dict[str, Any]
+) -> dict[str, Any]:
     """Use ACP's extension mechanism to execute a registered plugin tool once."""
     provider = ctx.get_input_provider()
     if not isinstance(provider, ACPInputProvider):
@@ -18,7 +20,11 @@ async def call_plugin(ctx: AgentContext, name: str, arguments: dict[str, Any]) -
     result = await asyncio.wait_for(
         provider.session.client.ext_method(
             "fontlab/tool",
-            {"sessionId": provider.session.session_id, "name": name, "arguments": arguments},
+            {
+                "sessionId": provider.session.session_id,
+                "name": name,
+                "arguments": arguments,
+            },
         ),
         timeout=60.0,
     )
@@ -33,7 +39,10 @@ async def get_current_glyph_info(ctx: AgentContext) -> dict[str, Any]:
 
 
 async def set_glyph_metrics(
-    ctx: AgentContext, width: int | None = None, lsb: int | None = None, rsb: int | None = None
+    ctx: AgentContext,
+    width: int | None = None,
+    lsb: int | None = None,
+    rsb: int | None = None,
 ) -> dict[str, Any]:
     """Set advance width and sidebearings of the current glyph through the plugin."""
     arguments = {

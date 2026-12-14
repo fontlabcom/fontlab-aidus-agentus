@@ -58,11 +58,16 @@ def _resolve_paths() -> tuple[str, str, str]:
     if config.get("core_path") and not os.path.exists(boot_script):
         boot_script = os.path.join(core_dir, "boot.py")
     configured = os.environ.get("AIDUS_PYTHON") or config.get("python_exe")
-    python_exe = os.path.expanduser(configured) if configured else shutil.which("fontlab-aidus-python")
+    python_exe = (
+        os.path.expanduser(configured)
+        if configured
+        else shutil.which("fontlab-aidus-python")
+    )
     if python_exe is None:
-        raise RuntimeError("Set AIDUS_PYTHON or python_exe to an external Python 3.13+ environment with fontlab-aidus-agentus[brain] installed")
+        raise RuntimeError(
+            "Set AIDUS_PYTHON or python_exe to an external Python 3.13+ environment with fontlab-aidus-agentus[brain] installed"
+        )
     return (python_exe, boot_script, core_dir)
-
 
 
 def bootstrap() -> Optional[AidusAgentusDock]:
@@ -79,7 +84,11 @@ def bootstrap() -> Optional[AidusAgentusDock]:
 
     # Import components (late import to avoid circular deps)
     from fontlab_aidus_agentus.plugin.client import AidusAgentusClient
-    from fontlab_aidus_agentus.plugin.config import child_environment, get_first_run_message, load_config
+    from fontlab_aidus_agentus.plugin.config import (
+        child_environment,
+        get_first_run_message,
+        load_config,
+    )
     from fontlab_aidus_agentus.plugin.executor import FontLabExecutor
     from fontlab_aidus_agentus.plugin.transport import ACPTransport
     from fontlab_aidus_agentus.plugin.ui import AidusAgentusDock
@@ -148,7 +157,10 @@ def _show_brain_stderr(transport: Any, dock: Any, printer: Any = print) -> Any:
     def finished(exit_code: int, *rest: Any) -> None:
         log.finish()
         if exit_code and log.tail():
-            dock.show_error("Brain exited with code %d. Last messages:\n%s" % (exit_code, log.summary()))
+            dock.show_error(
+                "Brain exited with code %d. Last messages:\n%s"
+                % (exit_code, log.summary())
+            )
         elif exit_code:
             dock.show_error("Brain exited with code %d." % exit_code)
         log.new_process()

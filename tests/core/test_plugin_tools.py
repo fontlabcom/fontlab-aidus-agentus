@@ -25,7 +25,11 @@ async def test_info_when_plugin_backend_uses_registered_name(context):
     assert await plugin_tools.get_current_glyph_info(context) == {"width": 600}
     context.get_input_provider().session.client.ext_method.assert_awaited_once_with(
         "fontlab/tool",
-        {"sessionId": "test-session", "name": "get_current_glyph_info", "arguments": {}},
+        {
+            "sessionId": "test-session",
+            "name": "get_current_glyph_info",
+            "arguments": {},
+        },
     )
 
 
@@ -57,7 +61,9 @@ async def test_call_when_executor_returns_error_surfaces_it(context):
 @pytest.mark.asyncio
 async def test_call_when_not_in_acp_session_fails_before_execution():
     with pytest.raises(RuntimeError, match="ACP session"):
-        await plugin_tools.get_current_glyph_info(Mock(get_input_provider=Mock(return_value=None)))
+        await plugin_tools.get_current_glyph_info(
+            Mock(get_input_provider=Mock(return_value=None))
+        )
 
 
 ROUNDTRIP_CASES = [
@@ -89,7 +95,9 @@ def test_roundtrip_cases_cover_every_brain_tool_calling_call_plugin():
         )
     }
     covered = {case.values[0] for case in ROUNDTRIP_CASES}
-    assert covered == tools, "Add round-trip cases for every brain tool using call_plugin"
+    assert covered == tools, (
+        "Add round-trip cases for every brain tool using call_plugin"
+    )
 
 
 @pytest.mark.asyncio
@@ -119,9 +127,9 @@ async def test_brain_tool_when_roundtripped_through_executor_matches_contract(
         assert params["name"] == tool_name, "Brain and executor tool names must agree"
         info = executor._registry.get_info(params["name"])
         assert info is not None, "Brain tool must be registered by the executor"
-        assert executor._validate_args(params["name"], params["arguments"], info) is None, (
-            f"Noncanonical arguments for {tool_name}: {sorted(params['arguments'])}"
-        )
+        assert (
+            executor._validate_args(params["name"], params["arguments"], info) is None
+        ), f"Noncanonical arguments for {tool_name}: {sorted(params['arguments'])}"
         return executor.run(params["name"], params["arguments"])
 
     client = context.get_input_provider().session.client
@@ -150,4 +158,6 @@ async def test_brain_tool_when_roundtripped_through_executor_matches_contract(
             "Metrics must be applied to the glyph, including zeros and negative bearings"
         )
     else:
-        assert result == {"success": True, "result": 42}, "Script must reach the sandbox"
+        assert result == {"success": True, "result": 42}, (
+            "Script must reach the sandbox"
+        )

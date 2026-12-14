@@ -381,7 +381,9 @@ def message_burst() -> Callable[[int], List[Dict[str, Any]]]:
     """Generate a burst of messages for stress testing."""
 
     def _generate(count: int) -> List[Dict[str, Any]]:
-        return [make_jsonrpc_notification("test.event", {"index": i}) for i in range(count)]
+        return [
+            make_jsonrpc_notification("test.event", {"index": i}) for i in range(count)
+        ]
 
     return _generate
 

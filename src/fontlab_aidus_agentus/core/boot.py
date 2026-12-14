@@ -47,7 +47,9 @@ def configure_logging() -> None:
 
 def get_config_path() -> str:
     """Return the path to the agents.yml configuration file."""
-    return os.environ.get("AIDUS_AGENTS_CONFIG") or os.path.join(os.path.dirname(__file__), "agents.yml")
+    return os.environ.get("AIDUS_AGENTS_CONFIG") or os.path.join(
+        os.path.dirname(__file__), "agents.yml"
+    )
 
 
 def main() -> int:
@@ -67,7 +69,9 @@ def main() -> int:
         asyncio.run(serve())
         return 0
     except ImportError as e:
-        log.error("import_failed", error=str(e), hint="Run 'uv sync' to install dependencies")
+        log.error(
+            "import_failed", error=str(e), hint="Run 'uv sync' to install dependencies"
+        )
         return 1
     except Exception as e:
         log.exception("startup_failed", error=str(e))
@@ -85,7 +89,9 @@ async def serve() -> None:
     server = await discover_server()
     config_path = Path(get_config_path())
     manifest = AgentsManifest.model_validate(build_manifest(config_path, server))
-    structlog.get_logger().info("starting_acp_server", backend="mcp" if server else "plugin")
+    structlog.get_logger().info(
+        "starting_acp_server", backend="mcp" if server else "plugin"
+    )
     protocol_output = sys.stdout.buffer
     with redirect_stdout(sys.stderr):
         async with AgentPool(manifest, main_agent_name="fontlab_copilot") as pool:
