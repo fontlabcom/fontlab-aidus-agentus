@@ -8,8 +8,8 @@ this_file: src_docs/md/installation.md
 
 You need FontLab 9, [uv](https://docs.astral.sh/uv/), and access to the
 [FontLab Remopy wheel](https://github.com/fontlabcom/fontlab-remopy/releases).
-Download that wheel first; replace the example wheel path below with its actual
-path. These commands run in a terminal **at this repository's root**.
+It is also on PyPI as `fontlab-remopy`. Replace the example wheel path below with
+the actual path. These commands run in a terminal **at this repository's root**.
 
 1. Install the lightweight host package into a dedicated folder:
 
@@ -42,8 +42,7 @@ path. These commands run in a terminal **at this repository's root**.
    uv pip install --python ~/.local/share/fontlab-aidus/brain/bin/python '.[brain]' /path/to/fontlab_remopy-VERSION-py3-none-any.whl
    ```
 
-   Remopy is supplied explicitly because it may be absent from the package
-   registry. If you maintain a sibling `fontlab-remopy` checkout, use its path
+   You can name `fontlab-remopy` instead of the wheel path. If you maintain a sibling `fontlab-remopy` checkout, use its path
    instead of the wheel. On Windows use the environment's `Scripts/python.exe`
    wherever these examples use `bin/python`.
 
@@ -52,10 +51,10 @@ path. These commands run in a terminal **at this repository's root**.
    copilot/analyst and Anthropic for the coder. Configure both providers, or
    [supply your own manifest](guides/architecture.md#agents-and-models).
 
-For an existing release, substitute its downloaded Aidus wheel for `.` and use
-`'/path/to/fontlab_aidus_agentus-VERSION-py3-none-any.whl[brain]'` for `'.[brain]'`.
-See [RELEASE.md](https://github.com/fontlabcom/fontlab-aidus-agentus/blob/b41fac3ae9d0719d07dd56eb5150c56725cc09b3/RELEASE.md) for v0.2.0 hashes and its historical verification.
-**The new menu scripts require the current checkout's host package**; v0.2.0
-predates the installed launcher helpers. No PyPI installation is assumed.
+To use a release instead of a checkout, install `fontlab-aidus-agentus` from PyPI
+(or a wheel from the [GitHub releases](https://github.com/fontlabcom/fontlab-aidus-agentus/releases)):
+replace `.` with `fontlab-aidus-agentus` and `'.[brain]'` with
+`'fontlab-aidus-agentus[brain]'`. Do not use the old v0.2.0 wheel; the menu scripts
+need helpers that it does not have.
 
 See [configuration](configure.md) and [dock startup](dock-and-acp.md#run-in-fontlab).

@@ -6,7 +6,7 @@ this_file: src_docs/md/dock-and-acp.md
 
 ## Run in FontLab
 
-The root [Aidus Agentus](https://github.com/fontlabcom/fontlab-aidus-agentus/blob/b41fac3ae9d0719d07dd56eb5150c56725cc09b3/Aidus%20Code/README.md) folder holds three thin `.py`
+The [`Scripts/Aidus Agentus`](https://github.com/fontlabcom/fontlab-aidus-agentus/blob/main/Scripts/Aidus%20Agentus/README.md) folder holds three thin `.py`
 entry scripts and a README for FontLab's Scripts menu. In this workspace the
 orchestrator links it into FontLab's Scripts folder. Elsewhere, copy the scripts
 with the installer from the host package (run it in a terminal, not in FontLab):

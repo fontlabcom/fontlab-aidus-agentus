@@ -2,22 +2,6 @@
 this_file: README.md
 ---
 
-## Development status — 2026-11-05
-
-Canonical source inspected for this proposal: `37b7f48522a7`. This is a dated source observation, not an installed or native acceptance claim.
-
-Reconcile the qualified Issue 207 consolidated `src/fontlab_aidus_agentus` and `Scripts/Aidus Agentus` candidate against this canonical split; do not describe the candidate as installed.
-
-Qualify active-editor/CurrentGlyph preservation, M1–M11, provider authentication, dock lifecycle and shutdown before operational brain cutover.
-
-## Repository and development
-
-`src/fontlab_aidus_agentus/` is the host entry point; `src/fontlab_aidus_agentus/plugin/` owns the dock; `src/fontlab_aidus_agentus/core/` owns the brain. `Scripts/Aidus Agentus/` has the menu scripts and `run_in_fontlab/` the developer checks run inside FontLab.
-
-Prepare the two environments in README, then run `./test.sh`. The brain uses Python 3.13+; host tests use Python 3.11. `AIDUS_TEST_PYTHON` and `AIDUS_HOST_PYTHON` select existing interpreters. Never load provider keys during tests.
-
-Keep runtime, ordinary installed artifacts, native workflows and published documentation as separate acceptance results. Track open checks in [TODO.md](TODO.md), the implementation route in [PLAN.md](PLAN.md), and dated evidence in [CHANGELOG.md](CHANGELOG.md).
-
 # Aidus Agentus for FontLab 9
 
 Aidus Agentus adds an AI chat dock inside FontLab 9. You can ask about the current
@@ -45,9 +29,9 @@ installs the package into FontLab's own `site-packages` and records the install
 under the extension id `com.fontlab.aidus-agentus`.
 
 You need FontLab 9, [uv](https://docs.astral.sh/uv/), and access to the
-[FontLab Remopy wheel](https://github.com/fontlabcom/fontlab-remopy/releases).
-Download that wheel first; replace the example wheel path below with its actual
-path. These commands run in a terminal **at this repository's root**.
+[FontLab Remopy wheel](https://github.com/fontlabcom/fontlab-remopy/releases)
+(also on PyPI as `fontlab-remopy`). Replace the example wheel path below with the
+actual path. These commands run in a terminal **at this repository's root**.
 
 1. Install the lightweight host package into a dedicated folder:
 
@@ -80,8 +64,7 @@ path. These commands run in a terminal **at this repository's root**.
    uv pip install --python ~/.local/share/fontlab-aidus/brain/bin/python '.[brain]' /path/to/fontlab_remopy-VERSION-py3-none-any.whl
    ```
 
-   Remopy is supplied explicitly because it may be absent from the package
-   registry. If you maintain a sibling `fontlab-remopy` checkout, use its path
+   You can name `fontlab-remopy` instead of the wheel path. If you maintain a sibling `fontlab-remopy` checkout, use its path
    instead of the wheel. On Windows use the environment's `Scripts/python.exe`
    wherever these examples use `bin/python`.
 
@@ -90,15 +73,15 @@ path. These commands run in a terminal **at this repository's root**.
    copilot/analyst and Anthropic for the coder. Configure both providers, or
    [supply your own manifest](src_docs/md/guides/architecture.md#agents-and-models).
 
-For an existing release, substitute its downloaded Aidus wheel for `.` and use
-`'/path/to/fontlab_aidus_agentus-VERSION-py3-none-any.whl[brain]'` for `'.[brain]'`.
-See [RELEASE.md](RELEASE.md) for v0.2.0 hashes and its historical verification.
-**The new menu scripts require the current checkout's host package**; v0.2.0
-predates the installed launcher helpers. No PyPI installation is assumed.
+To use a release instead of a checkout, install `fontlab-aidus-agentus` from PyPI
+(or a wheel from the [GitHub releases](https://github.com/fontlabcom/fontlab-aidus-agentus/releases)):
+replace `.` with `fontlab-aidus-agentus` and `'.[brain]'` with
+`'fontlab-aidus-agentus[brain]'`. Do not use the old v0.2.0 wheel; the menu scripts
+need helpers that it does not have.
 
 ## Run in FontLab
 
-The root [Aidus Agentus](Aidus%20Code/README.md) folder holds three thin `.py`
+The [`Scripts/Aidus Agentus`](Scripts/Aidus%20Agentus/README.md) folder holds three thin `.py`
 entry scripts and a README for FontLab's Scripts menu. In this workspace the
 orchestrator links it into FontLab's Scripts folder. Elsewhere, copy the scripts
 with the installer from the host package (run it in a terminal, not in FontLab):
@@ -233,7 +216,7 @@ fakes of PythonQt, QProcess and `fontlab`, and a deterministic AgentPool
 TestModel: no provider calls and no live FontLab. Every test gets an empty HOME
 and no `*_API_KEY` variables, and the run stops if an `aidus_config.json` sits at
 the repository root. Menu-script tests check the scheduling contract, not timing
-in the real application. [docs/manual-tests.md](src_docs/md/guides/manual-tests.md) lists what
+in the real application. [The manual tests page](src_docs/md/guides/manual-tests.md) lists what
 only a person at FontLab can check.
 
 Build with `uv build`. Wheels contain the runtime packages, prompts, tool definitions and authored offline
@@ -248,16 +231,11 @@ import from this checkout, the installer, the executor tools on an owned font an
 deterministic ACP roundtrips through the fallback executor and native MCP; it did
 not open the dock or run the menu scripts.
 
-## History
+## History and licence
 
-Aidus Agentus was called Aidus Code (distribution `fontlab-aidus-code`) until
-Issue 242. It absorbed the former `aidus-code` repository; that legacy repository
-is retired, and its verbatim recovery archive (`original/`, `migration.json`) was
-removed from this tree in the rename. Both remain in this repository's Git history
-up to tag `v1.1.7`. The MCP bridge moved to fontlab-remopy, and the API
-introspectors were superseded by fontlab-echopy and fontlab-python-docs.
-
-License: proprietary Fontlab Ltd.; original notices retained.
+Aidus Agentus was called Aidus Code (`fontlab-aidus-code`) before version 1.1.8;
+its old configuration file is still read. License: proprietary Fontlab Ltd.;
+third-party notices are in [LICENSE-3RD-PARTY.md](LICENSE-3RD-PARTY.md).
 
 ## Documentation source
 
@@ -272,4 +250,4 @@ PATH="$PWD/.docs-venv/bin:$PATH" sh src_docs/build.sh
 .docs-venv/bin/python -B -m unittest discover -s tests_docs -v
 ```
 
-Private Pages publication remains owner-held.
+The published site is at <https://code.fontlab.com/fontlab-aidus-agentus/>.

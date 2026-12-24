@@ -2,7 +2,14 @@
 this_file: CHANGELOG.md
 ---
 
-## Unreleased
+## 1.1.21 — 2026-12-24
+
+- `LICENSE-3RD-PARTY.md` has its 1.1.19 layout again. A formatter had changed it in 1.1.20 and the Documentation workflow failed, because the copy published on the site no longer matched.
+- Documentation cleanup: README, AGENTS, PLAN and TODO describe the current repository. The installation and troubleshooting pages name the PyPI packages. The hold on publishing the documentation site is removed; the repository and its site are public.
+
+## 1.1.20 — 2026-12-14
+
+- A formatter reflowed Python sources, `pyproject.toml`, `agents.yml` and Markdown files. The Python syntax trees under `src/`, `Scripts/` and `run_in_fontlab/` are the same as in 1.1.19. In the agent's runtime prompt (`fontlab_api.md`) the numbered lists now use `1.` for every item.
 
 - Documentation uses fly-january 0.4.0 or later (remote theme assets) and keeps MaterialX assets local.
 

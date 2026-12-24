@@ -50,4 +50,4 @@ unknown outcome and never permission to replay a mutation.
 Legacy retirement is complete; it supplies no new native, runtime CI or brain-cutover
 result. Historical missing-component CI remains historical. This documentation workflow
 builds only the locked site; it does not replace product tests or signed/release checks.
-Private Pages configuration, requests and deployment are owner-held.
+

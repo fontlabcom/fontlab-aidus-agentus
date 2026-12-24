@@ -7,8 +7,8 @@ this_file: Scripts/Aidus Agentus/README.md
 These are the only scripts to expose in FontLab's Scripts menu. The orchestrator
 links this folder into FontLab's Scripts folder; these scripts create no links.
 They import the installed package, so copying this folder alone is insufficient.
-Install the **current checkout's host package** first (the v0.2.0 release predates
-these entry points). See [installation](../README.md) and [configuration](../CONFIGURE.md).
+Install the host package first, from a current release or checkout. See
+[installation](../../README.md) and [configuration](../../CONFIGURE.md).
 
 | Script                 | What happens                                                                                                                                                                                                              |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
