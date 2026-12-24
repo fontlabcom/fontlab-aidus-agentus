@@ -32,7 +32,7 @@ def bootstrap(tmp_path, monkeypatch):
     sys.path[:] = old_path
 
 
-def wheel(root, version="1.0.18", *, changes=None):
+def wheel(root, version="1.0.21", *, changes=None):
     info = f"fontlab_python_instamix-{version}.dist-info"
     files = {
         "fontlab_instamix/__init__.py": f"__version__ = {version!r}\n",
@@ -57,15 +57,15 @@ def wheel(root, version="1.0.18", *, changes=None):
 def test_bootstrap_when_wheel_installed_then_reuse_and_metadata_are_real(bootstrap):
     ns = bootstrap
     root = ns["HERE"]
-    wheel(root, "1.0.17")
+    wheel(root, "1.0.20")
     wheel(root)
     package = ns["ensure"]()
-    assert package.__version__ == "1.0.18"
+    assert package.__version__ == "1.0.21"
     assert Path(package.__file__).is_relative_to(ns["site"]())
     assert ns["ensure"]() is package
-    assert ns["installed_version"]() == "1.0.18"
-    assert ns["wheel_version"]("1.0.9") < ns["wheel_version"]("1.0.18")
-    assert ns["wheel_version"]("1.0.18rc1") < ns["wheel_version"]("1.0.18")
+    assert ns["installed_version"]() == "1.0.21"
+    assert ns["wheel_version"]("1.0.9") < ns["wheel_version"]("1.0.21")
+    assert ns["wheel_version"]("1.0.21rc1") < ns["wheel_version"]("1.0.21")
     with pytest.raises(RuntimeError, match="unsupported"):
         ns["wheel_version"]("bad")
 
@@ -79,11 +79,11 @@ def test_bootstrap_when_replacement_invalid_then_previous_files_survive(
     old = site / "fontlab_instamix"
     old.mkdir(parents=True)
     (old / "owner.txt").write_text("previous")
-    version = "1.0.9" if failure == "old" else "1.0.18"
+    version = "1.0.9" if failure == "old" else "1.0.21"
     changes = {}
     if failure == "metadata":
         changes[f"fontlab_python_instamix-{version}.dist-info/METADATA"] = (
-            "Name: wrong\nVersion: 1.0.18\n"
+            "Name: wrong\nVersion: 1.0.21\n"
         )
     if failure == "capability":
         changes["fontlab_instamix/extension.py"] = ""
