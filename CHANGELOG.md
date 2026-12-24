@@ -4,6 +4,7 @@ this_file: CHANGELOG.md
 
 ## 1.1.21 — 2026-12-24
 
+- The installer needs Instamix 1.0.21 or later, as in the other packages. That version never deletes the user's own links or folders.
 - `LICENSE-3RD-PARTY.md` has its 1.1.19 layout again. A formatter had changed it in 1.1.20 and the Documentation workflow failed, because the copy published on the site no longer matched.
 - Documentation cleanup: README, AGENTS, PLAN and TODO describe the current repository. The installation and troubleshooting pages name the PyPI packages. The hold on publishing the documentation site is removed; the repository and its site are public.
 
