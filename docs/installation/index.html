@@ -776,8 +776,8 @@
 <h2 id="install-from-this-checkout">Install from this checkout</h2>
 <p>You need FontLab 9, <a href="https://docs.astral.sh/uv/">uv</a>, and access to the
 <a href="https://github.com/fontlabcom/fontlab-remopy/releases">FontLab Remopy wheel</a>.
-Download that wheel first; replace the example wheel path below with its actual
-path. These commands run in a terminal <strong>at this repository's root</strong>.</p>
+It is also on PyPI as <code>fontlab-remopy</code>. Replace the example wheel path below with
+the actual path. These commands run in a terminal <strong>at this repository's root</strong>.</p>
 <ol>
 <li>Install the lightweight host package into a dedicated folder:</li>
 </ol>
@@ -804,8 +804,7 @@ uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </s
 <div class="highlight"><pre><span></span><code>uv<span class="w"> </span>venv<span class="w"> </span>--python<span class="w"> </span><span class="m">3</span>.13<span class="w"> </span>~/.local/share/fontlab-aidus/brain
 uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--python<span class="w"> </span>~/.local/share/fontlab-aidus/brain/bin/python<span class="w"> </span><span class="s1">'.[brain]'</span><span class="w"> </span>/path/to/fontlab_remopy-VERSION-py3-none-any.whl
 </code></pre></div>
-<p>Remopy is supplied explicitly because it may be absent from the package
-   registry. If you maintain a sibling <code>fontlab-remopy</code> checkout, use its path
+<p>You can name <code>fontlab-remopy</code> instead of the wheel path. If you maintain a sibling <code>fontlab-remopy</code> checkout, use its path
    instead of the wheel. On Windows use the environment's <code>Scripts/python.exe</code>
    wherever these examples use <code>bin/python</code>.</p>
 <ol>
@@ -814,11 +813,11 @@ uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </s
    copilot/analyst and Anthropic for the coder. Configure both providers, or
    <a href="../guides/architecture/#agents-and-models">supply your own manifest</a>.</li>
 </ol>
-<p>For an existing release, substitute its downloaded Aidus wheel for <code>.</code> and use
-<code>'/path/to/fontlab_aidus_agentus-VERSION-py3-none-any.whl[brain]'</code> for <code>'.[brain]'</code>.
-See <a href="https://github.com/fontlabcom/fontlab-aidus-agentus/blob/b41fac3ae9d0719d07dd56eb5150c56725cc09b3/RELEASE.md">RELEASE.md</a> for v0.2.0 hashes and its historical verification.
-<strong>The new menu scripts require the current checkout's host package</strong>; v0.2.0
-predates the installed launcher helpers. No PyPI installation is assumed.</p>
+<p>To use a release instead of a checkout, install <code>fontlab-aidus-agentus</code> from PyPI
+(or a wheel from the <a href="https://github.com/fontlabcom/fontlab-aidus-agentus/releases">GitHub releases</a>):
+replace <code>.</code> with <code>fontlab-aidus-agentus</code> and <code>'.[brain]'</code> with
+<code>'fontlab-aidus-agentus[brain]'</code>. Do not use the old v0.2.0 wheel; the menu scripts
+need helpers that it does not have.</p>
 <p>See <a href="../configure/">configuration</a> and <a href="../dock-and-acp/#run-in-fontlab">dock startup</a>.</p>
 
 
