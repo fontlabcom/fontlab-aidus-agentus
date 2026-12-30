@@ -1,0 +1,80 @@
+# this_file: .github/workflows/ci.yml
+# Lint, and tests on every supported Python. Tests that need macOS are skipped here;
+# they run on macOS arm64 with Python 3.11, like FontLab, before every push.
+# The host part runs on every supported Python; the brain with its AI libraries needs 3.13.
+name: CI
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:  # release.yml tests the tag before it publishes
+    inputs:
+      ref:
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - run: uvx ruff check --isolated --select E9,F63,F7,F82 --exclude generated,docs .
+  test:
+    name: Host part, Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12', '3.13', '3.14']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - name: Test the host part
+        run: |
+          uv venv --python "${{ matrix.python }}" .venv-host
+          uv pip install --python .venv-host/bin/python pytest pytest-asyncio pytest-cov
+          uv pip install --python .venv-host/bin/python --no-deps fontlab-remopy
+          .venv-host/bin/python -m pytest --import-mode=importlib -p no:cacheprovider -q tests \
+            --ignore=tests/core --ignore=tests/test_production_entrypoint.py --ignore-glob='tests/test_brain_*'
+  brain:
+    name: Brain and host part, Python 3.13 and 3.11
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - name: Prepare both environments and run test.sh
+        run: |
+          uv venv --python 3.13 .venv
+          uv pip install --python .venv/bin/python -e '.[brain,dev]'
+          uv venv --python 3.11 .venv-host
+          uv pip install --python .venv-host/bin/python pytest pytest-asyncio pytest-cov
+          uv pip install --python .venv-host/bin/python --no-deps fontlab-remopy
+          ./test.sh

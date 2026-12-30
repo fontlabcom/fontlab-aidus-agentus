@@ -37,15 +37,16 @@ hooks, preservation rules, licence and privacy duties, exclusions and holds.
 
 - Tests: prepare `.venv` and `.venv-host` as in README.md, then run `./test.sh`.
   `AIDUS_TEST_PYTHON` and `AIDUS_HOST_PYTHON` select existing interpreters.
-- Package: `uv build`, or `./build.sh` on a tagged, clean tree.
+- Package: `uv build`, or `./build.py` on a tagged, clean tree.
 - Documentation: in a Python 3.13 environment with the hash-locked
   `src_docs/requirements.txt`, run `sh src_docs/build.sh`, then
   `python -B -m unittest discover -s tests_docs -v`. `docs/` is generated; do not edit it.
   Every push to `main` rebuilds and publishes it.
   Keep the source epoch, the source-to-output lineage and complete parity of tracked,
   ignored and untracked output.
-- Release: tag the next patch version (`uvx gitnextver` or `./release.sh`) and publish a
-  GitHub release. `./publish.sh` starts the PyPI Trusted Publishing job in `release.yml`.
+- Release: `./release.py` commits, tags the next patch version, builds and pushes. Every
+  pushed `vX.Y.Z` tag starts `release.yml`: GitHub release, then PyPI by Trusted
+  Publishing. `./publish.py` does the same and waits for PyPI.
 
 ## Rules
 

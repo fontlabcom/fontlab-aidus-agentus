@@ -8,6 +8,13 @@ dynamic = ["version"]
 description = "Embedded FontLab ACP client and optional external AgentPool coding brain"
 readme = "README.md"
 requires-python = ">=3.11"
+classifiers = [
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+]
 license = "LicenseRef-Proprietary"
 license-files = ["LICENSE", "LICENSE-3RD-PARTY.md"]
 dependencies = []
@@ -42,6 +49,8 @@ Repository = "https://github.com/fontlabcom/fontlab-aidus-agentus"
 source = "vcs"
 [tool.hatch.version.raw-options]
 fallback_version = "0.1.0"
+[tool.hatch.build.hooks.vcs]
+version-file = "src/fontlab_aidus_agentus/__version__.py"
 [tool.fontlab-install]
 # install.vfpy: reverse-domain id (Extensions/<id>/install.log); scripts go to Scripts/.
 id = "com.fontlab.aidus-agentus"

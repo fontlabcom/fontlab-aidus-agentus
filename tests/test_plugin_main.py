@@ -388,6 +388,7 @@ def test_facade_version_when_distribution_missing_is_unknown(monkeypatch):
         raise importlib.metadata.PackageNotFoundError(name)
 
     monkeypatch.setattr(importlib.metadata, "version", missing)
+    monkeypatch.setitem(sys.modules, "fontlab_aidus_agentus.__version__", None)
     fresh = importlib.reload(fontlab_aidus_agentus)
     try:
         assert fresh.__version__ == "0+unknown"
